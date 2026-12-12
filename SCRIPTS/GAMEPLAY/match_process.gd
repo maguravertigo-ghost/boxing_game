@@ -52,6 +52,11 @@ var Round_prefix:String = "Round: "
 
 @export var AREA:Control
 
+# тренер в перерыве между раундами~
+@export var NPC_HUD_link:NPC_HUD_class
+@export var Marker_Trainer_L:Control
+var between_rounds_speech_shown:bool = false
+
 var dist_value:float
 var dist_value_MIN:float = 200.0
 
@@ -322,6 +327,57 @@ func Begin_Match(param_left_Boxer_index:int, param_right_Boxer_index:int) -> voi
 	
 	state = S.MATCH_BEGIN
 
+## Реплика тренера между раундами~ (левый нижний угол, REPLICA-заглушка)
+func Show_Between_Rounds_Trainer() -> void:
+	if NPC_HUD_link == null:
+		return
+	if between_rounds_speech_shown:
+		return # уже показали в этом перерыве~
+	between_rounds_speech_shown = true
+	
+	# NPC переезжает в левый нижний угол ринга~
+	if G.GAME_MANAGER != null and G.GAME_MANAGER.NPC_HUD_link != null:
+		Npc_Place_In_Left_Corner()
+	
+	NPC_HUD_link.process_mode = Node.PROCESS_MODE_ALWAYS
+	NPC_HUD_link.visible = true
+	NPC_HUD_link.init_NPC(G.PLAYER_DATA.Trainer_index)
+	NPC_HUD_link.Permanent_Show_Trainer()
+	NPC_HUD_link.Show_Speech(Trainer_Replica_Name() + G.nl + Get_Between_Rounds_Replica())
+
+func Hide_Between_Rounds_Trainer() -> void:
+	between_rounds_speech_shown = false
+	if NPC_HUD_link == null:
+		return
+	NPC_HUD_link.Hide_ALL()
+
+## реплика-заглушка~ (позже - генератор по счёту раунда и состоянию бойца)
+func Get_Between_Rounds_Replica() -> String:
+	return "Keep working son, keep up the good fight."
+
+## имя тренера для реплики~
+func Trainer_Replica_Name() -> String:
+	match G.PLAYER_DATA.Trainer_index:
+		PLAYER_DATA_class.TR.TRAINER_A:
+			return "Trainer A:"
+		PLAYER_DATA_class.TR.TRAINER_B:
+			return "Trainer B:"
+	return "Trainer:"
+
+## переставить NPC_HUD под левый нижний угол ринга~
+func Npc_Place_In_Left_Corner() -> void:
+	if G.NPC_HUD == null or Marker_Trainer_L == null:
+		return
+	if G.NPC_HUD.get_parent() == Marker_Trainer_L:
+		return
+	G.NPC_HUD.get_parent().remove_child(G.NPC_HUD)
+	Marker_Trainer_L.add_child(G.NPC_HUD)
+	G.NPC_HUD.offset_left = 0
+	G.NPC_HUD.offset_top = -G.NPC_HUD.size.y
+	G.NPC_HUD.offset_right = 0
+	G.NPC_HUD.offset_bottom = 0
+	G.NPC_HUD.pivot_offset.y = G.NPC_HUD.size.y
+
 func Continue_Match() -> void:
 	Scores.visible = false
 	Time_n_Round_Panel.visible = true
@@ -422,12 +478,14 @@ func _process(_delta: float) -> void:
 				# match is ended~
 				state = S.MATCH_END
 			else:
-				# continue~
+				# continue~ - тренер выходит с репликой в перерыве~
+				Show_Between_Rounds_Trainer()
 				state = S.ROUND_BETWEEN
 			
 		S.ROUND_BETWEEN:
 			if Input.is_action_just_released("test"):
 				
+				Hide_Between_Rounds_Trainer()
 				Continue_Match()
 		
 		S.MATCH_END:

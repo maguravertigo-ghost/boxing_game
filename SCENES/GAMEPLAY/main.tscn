@@ -1518,7 +1518,7 @@ custom_R_shoe = ExtResource("113_eoma3")
 custom_L_shoe = ExtResource("114_722wf")
 metadata/_custom_type_script = "uid://bow3ap3y7nn73"
 
-[node name="MATCH_PROCESS" type="Node" parent="." node_paths=PackedStringArray("Dist_Label", "Boxer_LEFT", "Boxer_RIGHT", "Boxer_Construct", "REFEREE", "Time_n_Round_Panel", "Scores", "Time_counter_Label", "Round_counter_Label", "Go_Next_bttn", "Go_Home_bttn", "Pause_bttn", "AREA")]
+[node name="MATCH_PROCESS" type="Node" parent="." node_paths=PackedStringArray("Dist_Label", "Boxer_LEFT", "Boxer_RIGHT", "Boxer_Construct", "REFEREE", "Time_n_Round_Panel", "Scores", "Time_counter_Label", "Round_counter_Label", "Go_Next_bttn", "Go_Home_bttn", "Pause_bttn", "AREA", "NPC_HUD_link", "Marker_Trainer_L")]
 script = ExtResource("2_6nd1a")
 Dist_Label = NodePath("Dist_Label")
 Boxer_LEFT = NodePath("../MATCH_MODE/Stage/AREA/Base_line/Boxer_LEFT")
@@ -1533,6 +1533,8 @@ Go_Next_bttn = NodePath("../MATCH_MODE/Go_Next_bttn")
 Go_Home_bttn = NodePath("../MATCH_MODE/Pause_HUD/Go_Home_bttn")
 Pause_bttn = NodePath("../MATCH_MODE/Pause_bttn")
 AREA = NodePath("../MATCH_MODE/Stage/AREA")
+NPC_HUD_link = NodePath("../HUD/NPC_HUD")
+Marker_Trainer_L = NodePath("../HUD/Marker_Trainer_L")
 
 [node name="Dist_Label" type="Label" parent="MATCH_PROCESS"]
 z_index = 4040
