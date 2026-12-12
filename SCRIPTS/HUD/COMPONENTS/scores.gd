@@ -67,21 +67,26 @@ func Build_Table(Scores_LEFT:MATCH_PROCESS_class.Scores_class, Scores_RIGHT:MATC
 		#prints("WARNING: Scores_RIGHT.Rounds_points_ARR.size() == 0")
 	
 	if skip_warning:
-		for round_num:int in param_round_number:
-			#var fixed_round_num:int = round_num - 1
-			var left_Label:Label = Left_Data_ARR[round_num]
-			score_val = Scores_LEFT.Rounds_points_ARR[round_num]
+		# сколько раундов реально есть в таблице~ (защита от пустого массива - KO в 1-м раунде)
+		var rounds_by_data:int = mini(Scores_LEFT.Rounds_points_ARR.size(), Scores_RIGHT.Rounds_points_ARR.size())
+		var rounds_by_labels:int = mini(Left_Data_ARR.size(), Right_Data_ARR.size()) - 1 # минус Total
+		var rounds_to_show:int = mini(mini(param_round_number, rounds_by_data), rounds_by_labels)
+		rounds_to_show = maxi(rounds_to_show, 0)
+		
+		for round_index:int in rounds_to_show:
+			var left_Label:Label = Left_Data_ARR[round_index]
+			score_val = Scores_LEFT.Rounds_points_ARR[round_index]
 			scores_left += score_val
 			left_Label.text = str(score_val)
 			
-			var right_Label:Label = Right_Data_ARR[round_num]
-			score_val = Scores_RIGHT.Rounds_points_ARR[round_num]
+			var right_Label:Label = Right_Data_ARR[round_index]
+			score_val = Scores_RIGHT.Rounds_points_ARR[round_index]
 			scores_right += score_val
 			right_Label.text = str(score_val)
 	
 	# total~
-	Total_L.text = str(scores_left)
-	Total_R.text = str(scores_right)
+	if Total_L: Total_L.text = str(scores_left)
+	if Total_R: Total_R.text = str(scores_right)
 
 func Calculate_Round_Scores(Scores_LEFT:MATCH_PROCESS_class.Scores_class, Scores_RIGHT:MATCH_PROCESS_class.Scores_class) -> void:
 	# Scores_LEFT / Scores_RIGHT

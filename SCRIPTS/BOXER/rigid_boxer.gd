@@ -19,8 +19,6 @@ static var min_distance_to_corner:float = 40.0
 
 var base_stance_L_Leg_angle:float = 0.01111133210361
 var base_stance_R_Leg_angle:float = -0.20632322132587
-var base_stance_L_Arm_vec:Vector2 = Vector2(0.00806434173137, 124.004035949707)
-var base_stance_R_Arm_vec:Vector2 = Vector2(0.10340346395969, 106.569229125977)
 
 @export var Boxer_name:String = "Hesus Martines"
 @export var HP_BAR:HP_Bar_class
@@ -121,9 +119,6 @@ enum S{ MAIN, JAB, CROSS, UPPERCUT, BLOCK, BLOCK_OUT, HURT_HIT, SHOCK, STUN, KNO
 var boxer_state:int = S.MAIN
 enum { NONE, LEFT_HAND, RIGHT_HAND }
 var swing_hand_type:int = NONE
-enum HS{ BASE, SWING, RELEASE, JITTER, GET_BACK, BLOCK, UPPERCUT, RADIAL, STUN, OFF }
-var L_hand_state:int = HS.BASE
-var R_hand_state:int = HS.BASE
 var in_punch_state_now:int = NONE
 
 # === KNOCKOUT ===
@@ -253,24 +248,8 @@ var base_uppercut_swing_anim_speed:float = 0.0
 var base_uppercut_release_anim_speed:float = 0.0
 var base_stun_hands_anim_speed:float = 0.0
 
-# === ПОЗИЦИИ РУК (Vector2(magnitude, angle_in_degrees)) ===
-# Левая рука (LA)
-var LA_base:Vector2 = Vector2(128.781, -280.857)
-var LA_block:Vector2 = Vector2(81.08588, -302.3246)
-var LA_swing_cross:Vector2 = Vector2(96.78101, -244.857)
-var LA_release_cross:Vector2 = Vector2(208.0859, -300.3246)
-var LA_windup_uppercut:Vector2 = Vector2(75.08588, -145.3246)
-var LA_release_uppercut:Vector2 = Vector2(99.87361, -367.6294)
-var LA_stun:Vector2 = Vector2(92.33163, -135.1758)
-
-# Правая рука (RA)
-var RA_base:Vector2 = Vector2(67.781, -267.857)
-var RA_block:Vector2 = Vector2(49.5825, -288.6549)
-var RA_swing_jab:Vector2 = Vector2(45.781, -238.857)
-var RA_release_jab:Vector2 = Vector2(212.781, -284.857)
-var RA_windup_uppercut:Vector2 = Vector2(60.33418, -148.4052)
-var RA_release_uppercut:Vector2 = Vector2(73.33418, -364.4052)
-var RA_stun:Vector2 = Vector2(29.19796, -112.9955)
+# === ПОЗИЦИИ РУК ===
+# позы рук живут в ARM_Controller_class (vec_base/vec_block/... - Vector2(magnitude, angle_RAD))
 
 # KO~
 var check_summ:int # test summ~
@@ -746,11 +725,6 @@ func base_stance() -> void:
 	# left arm~
 	L_ARM_Controller.to_base() # reset~
 	R_ARM_Controller.to_base() # reset~
-	#L_hand_state = HS.GET_BACK
-	#L_Arm_Marker._reset_Marker(base_stance_L_Arm_vec.x, base_stance_L_Arm_vec.y)
-	## right arm~
-	#R_hand_state = HS.GET_BACK
-	#R_Arm_Marker._reset_Marker(base_stance_R_Arm_vec.x, base_stance_R_Arm_vec.y)
 	# legs~
 	L_Leg_Marker._reset_Marker(base_stance_L_Leg_angle) # to zero angle~
 	R_Leg_Marker._reset_Marker(base_stance_R_Leg_angle) # to zero angle~
@@ -1041,9 +1015,6 @@ func STUN_event() -> void:
 	L_ARM_Controller.to_STUN(stun_hands_anim_speed, MAX)
 	R_ARM_Controller.to_STUN(stun_hands_anim_speed, MAX)
 	
-	# set state~
-	L_hand_state = HS.STUN
-	R_hand_state = HS.STUN
 
 # KO - фазы падения: углы рук (радиальный поворот маркера, радианы, BODY space)
 var KO_L_Arm_angle_ph1:float = deg_to_rad(-150.0)
@@ -1185,23 +1156,13 @@ func calculate_final_arm_angle(param_final_pos_val:Vector2, param_body_node_pos:
 	
 	return param_body_node_pos + new_shifted_vec
 
-func move_to_base(param_Hand:Drag_Marker_class) -> void:
-	param_start_pos = param_Hand.position
-	if param_Hand == target_L_ARM:
-		param_final_pos = RA_base
-		L_hand_state = HS.GET_BACK
-	else:
-		param_final_pos = LA_base
-		R_hand_state = HS.GET_BACK
-	param_Hand.set_interpolation(param_start_pos, param_final_pos, back_limb_anim_speed, MAX)
-
 # === ОТЛАДКА ===
 func _update_debug() -> void:
 	if Debug_Label == null:
 		return
 	if Boxer_side == Side_LEFT:
 		Debug_Label.text = "Side_LEFT: boxer_state = " + str(S_keys[boxer_state]) + " / x_pos = " + str(position.x)
-		Debug_Label.text += "\nL_hand_state = " + str(HS_keys[L_hand_state]) + " / R_hand_state = " + str(HS_keys[R_hand_state])
+		Debug_Label.text += "\nL_arm = " + L_ARM_Controller.get_str_state() + " / R_arm = " + R_ARM_Controller.get_str_state()
 		Debug_Label.text += "\nhead_state = " + str(HEAD_Controller.get_str_state()) + " / check_summ = " + str(check_summ) + " / knockout_state = " + str(HS_KNOCKOUT_keys[knockout_state])
 		Debug_Label.text += "\nbody_state = " + str(BODY_Controller.get_str_state()) + " / body_angle: " + str(Body_Marker.Vector_angle)
 

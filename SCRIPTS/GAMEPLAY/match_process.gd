@@ -359,8 +359,8 @@ func _process(_delta: float) -> void:
 						Boxer_link.HEAD_Controller.to_OFF()
 						Boxer_link.boxer_state = Rigid_Boxer_class.S.OFF
 						Boxer_link.body_state = Rigid_Boxer_class.HS_BODY.OFF
-						Boxer_link.L_hand_state = Rigid_Boxer_class.HS.OFF
-						Boxer_link.R_hand_state = Rigid_Boxer_class.HS.OFF
+						Boxer_link.L_ARM_Controller.to_OFF()
+						Boxer_link.R_ARM_Controller.to_OFF()
 					
 					if access_flag:
 						Marker_link.visible = G.Debug_flag
