@@ -29,13 +29,26 @@ var arm_state:int = HS.BASE
 @export var vec_block:Vector2 = Vector2(69.5128, -0.920477)
 @export var vec_swing:Vector2 = Vector2(57.8207, 0.037071)
 @export var vec_release:Vector2 = Vector2(177.2951, -0.305497)
-@export var vec_windup_uppercut:Vector2 = Vector2(60.0, 1.658063)
-@export var vec_release_uppercut:Vector2 = Vector2(172.0, -0.610865)
+## АППЕРКОТ~ - это НЕ отдельная поза-замах, а ДВА угла одного вращения в плече:
+## кулак опускается ("зачерпывает" подбородок снизу) и затем проворачивается вверх.
+## Vector2(angle_RAD, elbow_angle_RAD): угол кулака + сгиб локтя, который держим.
+## Локоть ~110° (чуть больше 90) - рука остаётся крюком, не распрямляется.
+@export var vec_windup_uppercut:Vector2 = Vector2(0.994838, 1.919862) # 57° / elbow 110°
+@export var vec_release_uppercut:Vector2 = Vector2(-0.296706, 1.919862) # -17° / elbow 110°
+## старый формат (magnitude, angle) - оставлен для совместимости и отладки
+var uppercut_elbow_angle:float = deg_to_rad(110.0)
+## промах апперкота~ - насколько выносит вперёд и вверх (доля jump_force)
+var uppercut_miss_dash:float = 120.0
+var uppercut_miss_jump:float = 1.35
 @export var vec_stun:Vector2 = Vector2(123.8907, 1.125779)
 
 # точность удара - случайное смещение угла release~
 var accuracy_MIN_angle:float = deg_to_rad(-5.5)
 var accuracy_MAX_angle:float = deg_to_rad(+5.5)
+
+## Кривая фазы~ из TUNER (то, что подбирается по ощущениям в живом бою)
+func get_curve(param_key:String) -> int:
+	return int(G.TUNER_CURVES.get(param_key, Drag_Marker_EX_class.KOEFF))
 
 # some other params~???
 
@@ -61,17 +74,18 @@ func to_KNOCKOUT() -> void:
 # === ИНТЕРПОЛЯЦИИ ===
 func to_BASE(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.GET_BACK
-	target_Arm.set_IK_interpolation(vec_base.x, vec_base.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+	target_Arm.release_hook() # апперкот закончился - IK снова свободен~
+	target_Arm.set_IK_interpolation(vec_base.x, vec_base.y, param_speed * param_Stamina, get_curve("back_curve"))
 
 func to_SWING(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.SWING
-	target_Arm.set_IK_interpolation(vec_swing.x, vec_swing.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+	target_Arm.set_IK_interpolation(vec_swing.x, vec_swing.y, param_speed * param_Stamina, get_curve("swing_curve"))
 
 func to_RELEASE(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.RELEASE
 	# release + random angle offset~ (accuracy)
 	var final_angle:float = vec_release.y + randf_range(accuracy_MIN_angle, accuracy_MAX_angle)
-	target_Arm.set_IK_interpolation(vec_release.x, final_angle, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+	target_Arm.set_IK_interpolation(vec_release.x, final_angle, param_speed * param_Stamina, get_curve("release_curve"))
 
 func to_JITTER(param_speed:float) -> void:
 	arm_state = HS.JITTER
@@ -79,17 +93,19 @@ func to_JITTER(param_speed:float) -> void:
 
 func to_BLOCK(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.BLOCK
-	target_Arm.set_IK_interpolation(vec_block.x, vec_block.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+	target_Arm.set_IK_interpolation(vec_block.x, vec_block.y, param_speed * param_Stamina, get_curve("back_curve"))
 
-# UPPERCUT: I - windup (martker to windup pose)~
+# UPPERCUT: I - кулак опускается вниз-вперёд ("зачерпываем" подбородок)~
+# локоть фиксируется на uppercut_elbow_angle, рука остаётся крюком~
 func to_WINDUP_UPPERCUT(param_speed:float, param_Stamina:float) -> void:
 	arm_state = HS.UPPERCUT
-	target_Arm.set_IK_interpolation(vec_windup_uppercut.x, vec_windup_uppercut.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+	target_Arm.set_IK_rotary_hook(vec_windup_uppercut.x, param_speed * param_Stamina, uppercut_elbow_angle, Drag_Marker_EX_class.KOEFF)
 
-# UPPERCUT: II - release~ marker rotates around the shoulder (radial motion)~
+# UPPERCUT: II - ПРОВОРОТ В ПЛЕЧЕ снизу вверх~ локоть не меняется,
+# кулак идёт по дуге и "вычерпывает" подбородок (то самое вращение под 90°)
 func to_RADIAL_UPPERCUT(param_speed:float, param_Stamina:float) -> void:
 	arm_state = HS.RADIAL
-	target_Arm.set_IK_interp_rotary(vec_release_uppercut.y, param_speed * param_Stamina, Drag_Marker_EX_class.NONE)
+	target_Arm.set_IK_rotary_hook(vec_release_uppercut.x, param_speed * param_Stamina, uppercut_elbow_angle, Drag_Marker_EX_class.NONE)
 
 func to_STUN(param_speed:float, param_Stamina:float) -> void:
 	arm_state = HS.STUN
@@ -171,9 +187,15 @@ func _process(_delta: float) -> void:
 				Boxer_link.PHYSICS.apply_impulse_custom(Vector2(380.0 * Boxer_link.Boxer_side, -Boxer_link.PHYSICS.jump_uppercut))
 				to_RADIAL_UPPERCUT(Boxer_link.uppercut_release_anim_speed, Boxer_link.Stamina)
 
-		HS.RADIAL: # Выброс апперкота - окончен~
+		HS.RADIAL: # Проворот апперкота - окончен~
 			if not target_Arm.is_interpolating:
 				_on_punch_landed()
+				if not Boxer_link.punch_landed:
+					# ПРОМАХ~ - бойца выносит вверх: инерция проворота
+					# никуда не ушла, тело "выбрасывает" вслед за рукой~
+					Boxer_link.PHYSICS.apply_impulse_custom(Vector2(
+						uppercut_miss_dash * Boxer_link.Boxer_side,
+						-Boxer_link.PHYSICS.jump_force * uppercut_miss_jump))
 				to_JITTER(0.5)
 
 		HS.STUN:

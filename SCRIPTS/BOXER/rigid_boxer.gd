@@ -51,6 +51,9 @@ var MIN_Balance:float = 0.15
 var Cross_cost = 0.05
 var Jab_cost = 0.075
 var Uppercut_cost = 0.12
+# блок~ - сколько попаданий держит (правило автора: блок = 5 попаданий)
+var Block_hits_MAX:float = 5.0
+var Block_hits:int = 0
 # Hit cost on self Block HP~
 var Block_cost = 0.020
 
@@ -291,6 +294,8 @@ var KO_speed_ph3:float = 0.15
 var cross_done:bool = false
 var jab_done:bool = false
 var uppercut_done:bool = false
+## попал ли текущий удар~ (ставится получателем в Hit_* - см. Mark_Punch_landed)
+var punch_landed:bool = false
 
 @export var Z_PARTS_ARR:Array[Node2D]
 @export var z_index_base:int = 1000
@@ -753,12 +758,14 @@ func Area_Switch(param_Area:Area_Sensor_class, param_active:bool) -> void:
 # === ФУНКЦИИ УДАРОВ ===
 func _start_cross() -> void:
 	in_punch_state_now = S.CROSS
+	punch_landed = false
 	# Левая рука в замах, правая в блок
 	L_ARM_Controller.to_SWING(cross_swing_anim_speed, Stamina)
 	R_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina)
 
 func _start_jab() -> void:
 	in_punch_state_now = S.JAB
+	punch_landed = false
 	# Правая рука в замах, левая в блок
 	R_ARM_Controller.to_SWING(jab_swing_anim_speed, Stamina)
 	L_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina)
@@ -789,6 +796,7 @@ func _stop_block() -> void:
 func _start_uppercut(hand: int) -> void:
 	in_punch_state_now = S.UPPERCUT
 	boxer_state = S.UPPERCUT
+	punch_landed = false
 	if hand == LEFT_HAND:
 		R_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina) # RA to block
 		L_ARM_Controller.to_WINDUP_UPPERCUT(uppercut_swing_anim_speed, Stamina)
@@ -863,6 +871,7 @@ func Hit_Head(param_Sensor:Area_Sensor_class) -> void: # enter here from signal 
 			#prints(Boxer_name," : Hit_Head : / is_arm: ",param_Sensor.is_arm," / Boxer_link : ", param_Sensor.Boxer_link.Boxer_name)
 			if HEAD_Controller.is_in_base_state():
 				var other_Boxer_link:Rigid_Boxer_class = param_Sensor.Boxer_link
+				other_Boxer_link.Mark_Punch_landed()
 				if other_Boxer_link.boxer_state == S.UPPERCUT:
 					HURT_Head(true) # fly up in the air if hitted by uppercut~
 				else:
@@ -886,6 +895,7 @@ func Hit_Body(param_Sensor:Area_Sensor_class) -> void:
 				#prints(Boxer_name," : Hit_Body : / is_arm: ",param_Sensor.is_arm," / Boxer_link : ", param_Sensor.Boxer_link.Boxer_name)
 				#Deal_Damage(5)
 				
+				param_Sensor.Boxer_link.Mark_Punch_landed()
 				param_Sensor.Boxer_link.PHYSICS.velocity.x += Boxer_side * 20.0
 				
 				HURT_Body()
@@ -906,6 +916,7 @@ func Hit_Block(param_Sensor:Area_Sensor_class) -> void:
 				
 				# stop oppnent's hand~ hand jitters and goes to base~
 				var other_Boxer_link:Rigid_Boxer_class = param_Sensor.Boxer_link
+				other_Boxer_link.Mark_Punch_landed()
 				var arm_is_left:bool = param_Sensor.arm_type == G.ARM.LEFT
 				other_Boxer_link.interrupt_punch(arm_is_left)
 				other_Boxer_link.in_punch_state_now = NONE
@@ -918,6 +929,10 @@ func Hit_Block(param_Sensor:Area_Sensor_class) -> void:
 				#Area_BODY.set_deferred("monitoring", true)
 				
 				#prints(Boxer_name," : Hit_Block : / is_arm: ",param_Sensor.is_arm," / Boxer_link : ", param_Sensor.Boxer_link.Boxer_name)
+
+## Отметить, что удар атакующего попал~ (вызывает получатель урона)
+func Mark_Punch_landed() -> void:
+	punch_landed = true
 
 func Deal_Damage(param_DMG:int) -> void:
 	var oppo_Boxer_link:Rigid_Boxer_class

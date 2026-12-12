@@ -13,7 +13,13 @@ var debug_draw:bool = true
 var debug_info:bool = true
 
 # state machnie~
-enum { CATCH, OVER, PRESSED, START_DRAG, STOP_DRAG, NONE, KOEFF, EXP }
+# кривые интерполяции~ (индекс используется как _koeff_multiplyer)
+# NONE   - линейно
+# KOEFF  - плавный разгон, резкий выброс в конце   (x^2)
+# EXP    - то же, но ещё злее                      (x^3)
+# SMOOTH - плавно с двух сторон: без рывков на стыке этапов
+# OUT    - резкий старт, плавное торможение (для возврата руки)
+enum { CATCH, OVER, PRESSED, START_DRAG, STOP_DRAG, NONE, KOEFF, EXP, SMOOTH, OUT }
 var drag_state:int = CATCH
 var is_active:bool = true
 

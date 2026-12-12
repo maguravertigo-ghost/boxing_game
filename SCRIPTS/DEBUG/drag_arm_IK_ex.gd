@@ -5,7 +5,7 @@ extends Drag_Marker_EX_class
 
 # params~
 # === ИНТЕРПОЛЯЦИЯ РУКИ ===
-enum IS { NONE, INSTANT, LINEAR, ROTATE, JITTER, FOREARM }
+enum IS { NONE, INSTANT, LINEAR, ROTATE, JITTER, FOREARM, ROTARY_HOOK }
 var interpolation_state: int = IS.NONE
 
 # Параметры для интерполяции
@@ -123,6 +123,10 @@ func _solve_self() -> void:
 	solve_2bone_ik()
 
 func solve_2bone_ik() -> void:
+	if _rotary_fixed_elbow:
+		# апперкот: углы руки уже выставлены bind_hook_pose()~
+		return
+	
 	# === 1. ЦЕЛЬ В ЛОКАЛЬНЫХ КООРДИНАТАХ (маркер и R_ARM на одном уровне) ===
 	var target_local:Vector2 = self.position  # Позиция маркера
 	
@@ -175,6 +179,102 @@ func solve_2bone_ik() -> void:
 	var angle_to_shoulder:float = body_node.position.angle_to_point(self.position)
 	Vector_angle = angle_to_shoulder
 	magnitude = self.position.distance_to(body_node.position)
+
+## Кривая интерполяции~ - ОДНО место, где задаётся форма движения.
+## Так мы управляем "рывком": замах должен начинаться плавно и выбрасывать в конце,
+## а возврат руки - наоборот, резко стартовать и мягко останавливаться.
+func apply_curve(param_Koeff:float) -> float:
+	var k:float = clampf(param_Koeff, MIN, MAX)
+	match _koeff_multiplyer:
+		KOEFF:
+			return k * k # плавный разгон -> резкий выброс~
+		EXP:
+			return k * k * k # ещё злее~
+		SMOOTH:
+			return k * k * (3.0 - 2.0 * k) # smoothstep~ без рывков на стыках~
+		OUT:
+			return 1.0 - (1.0 - k) * (1.0 - k) # резкий старт -> плавное торможение~
+		_:
+			return k # линейно~
+
+## Мгновенно поставить кулак под углом param_angle (направление плечо->кулак),
+## сохранив сгиб локтя param_elbow_angle (ВНУТРЕННИЙ угол, 0..180).
+## Нужно для апперкота: только так рука остаётся "крюком", а не распрямляется.
+func set_pose_with_elbow(param_angle:float, param_elbow_angle:float) -> void:
+	is_interpolating = false
+	interpolation_state = IS.NONE
+	is_active = true
+	
+	_rotary_fixed_elbow = true
+	_rotary_elbow_angle = param_elbow_angle
+	
+	bind_hook_pose(param_angle)
+	solve_2bone_ik()
+	queue_redraw()
+
+## Разложить "крюк" по углам~: направление на кулак + угол в плече,
+## при котором согнутая рука попадает ровно в это направление.
+func bind_hook_pose(param_fist_angle:float) -> void:
+	var a:float = Length_Shoulder
+	var b:float = Length_Forearm
+	var m:float = get_fist_magnitude() # расстояние плечо->кулак при этом сгибе~
+	Vector_angle = param_fist_angle
+	magnitude = m
+	
+	# угол между "плечо->кулак" и самой костью плеча (теорема косинусов)~
+	var cos_alpha:float = (a * a + m * m - b * b) / (2.0 * a * m)
+	var alpha:float = acos(clampf(cos_alpha, -1.0, 1.0))
+	
+	# знак - как в solve_2bone_ik (зависит от зеркала боксёра)~
+	if flip_elbow:
+		body_node.rotation = param_fist_angle + alpha
+	else:
+		body_node.rotation = param_fist_angle - alpha
+	
+	Forearm_node.rotation = get_elbow_signed_angle()
+	self.position = body_node.position + Vector2.RIGHT.rotated(param_fist_angle) * m
+
+## Сгиб локтя в относительный угол предплечья~ с нужным знаком
+func get_elbow_signed_angle() -> float:
+	var relative:float = PI - clampf(_rotary_elbow_angle, 0.05, PI - 0.05)
+	return -relative if flip_elbow else relative
+
+## Длина от плеча до кулака при ТЕКУЩЕМ сгибе локтя~ (для вращения дугой)
+func get_fist_magnitude() -> float:
+	var a:float = Length_Shoulder
+	var b:float = Length_Forearm
+	var ang:float = clampf(_rotary_elbow_angle, 0.05, PI - 0.05)
+	var law:float = a * a + b * b - 2.0 * a * b * cos(ang)
+	return sqrt(maxf(law, 0.0))
+
+## Вращение в плече по дуге с зафиксированным локтём~ - апперкот.
+## param_angle - целевое направление кулака (плечо -> кулак), радианы
+func set_IK_rotary_hook(param_angle:float, param_speed:float, param_elbow_angle:float, param_multiplyer:int = NONE) -> void:
+	is_active = false
+	
+	_rotary_fixed_elbow = true
+	_rotary_elbow_angle = param_elbow_angle
+	magnitude = get_fist_magnitude()
+	
+	_interp_speed = param_speed
+	_koeff_multiplyer = param_multiplyer
+	
+	if _interp_speed > MIN:
+		_Koeff = MIN
+		_interp_destination = MAX
+	else:
+		_Koeff = MAX
+		_interp_destination = MIN
+	
+	_interp_start_angle = Vector_angle
+	_interp_target_angle = param_angle
+	
+	interpolation_state = IS.ROTARY_HOOK
+	is_interpolating = true
+
+## Разжать "крюк" обратно в обычную руку~ (после апперкота)
+func release_hook() -> void:
+	_rotary_fixed_elbow = false
 
 # interpolation~
 func set_IK_interpolation(param_magnitude:float, param_angle:float, param_speed:float, param_multiplyer:int = NONE) -> void:
@@ -281,14 +381,7 @@ func process_interpolation() -> bool:
 		
 		IS.LINEAR:
 			# Плавное изменение магнитуды и угла
-			var koeff_multiplyed:float
-			if _koeff_multiplyer == KOEFF:
-				koeff_multiplyed = _Koeff * _Koeff
-			else:
-				if _koeff_multiplyer == EXP:
-					koeff_multiplyed = _Koeff * _Koeff * _Koeff
-				else:
-					koeff_multiplyed = _Koeff
+			var koeff_multiplyed:float = apply_curve(_Koeff)
 			
 			magnitude = lerpf(_interp_start_magnitude, _interp_target_magnitude, koeff_multiplyed)
 			Vector_angle = lerp_angle(_interp_start_angle, _interp_target_angle, koeff_multiplyed)
@@ -302,14 +395,7 @@ func process_interpolation() -> bool:
 		
 		IS.ROTATE:
 			# Поворот руки целиком (магнитуда сохраняется)
-			var koeff_multiplyed:float
-			if _koeff_multiplyer == KOEFF:
-				koeff_multiplyed = _Koeff * _Koeff
-			else:
-				if _koeff_multiplyer == EXP:
-					koeff_multiplyed = _Koeff * _Koeff * _Koeff
-				else:
-					koeff_multiplyed = _Koeff
+			var koeff_multiplyed:float = apply_curve(_Koeff)
 			
 			Vector_angle = lerp_angle(_interp_start_angle, _interp_target_angle, koeff_multiplyed)
 			body_node.rotation = Vector_angle
@@ -320,17 +406,21 @@ func process_interpolation() -> bool:
 			
 			return true
 		
+		IS.ROTARY_HOOK:
+			# ВРАЩЕНИЕ В ПЛЕЧЕ, локоть зафиксирован~ апперкот.
+			var koeff_rot:float = apply_curve(_Koeff)
+			var fist_dir:float = lerp_angle(_interp_start_angle, _interp_target_angle, koeff_rot)
+			bind_hook_pose(fist_dir) # кулак идёт по ДУГЕ, магнитуда постоянна~
+			
+			if _Koeff == _interp_destination:
+				state_is_done()
+			
+			return true
+		
 		IS.JITTER:
 			# Подёргивание - короткие изменения магнитуды и угла
 			# Позиция колеблется вокруг базовой
-			var koeff_multiplyed:float
-			if _koeff_multiplyer == KOEFF:
-				koeff_multiplyed = _Koeff * _Koeff
-			else:
-				if _koeff_multiplyer == EXP:
-					koeff_multiplyed = _Koeff * _Koeff * _Koeff
-				else:
-					koeff_multiplyed = _Koeff
+			var koeff_multiplyed:float = apply_curve(_Koeff)
 			
 			Forearm_node.rotation = lerp_angle(jitter_angle_MIN, jitter_angle_MAX, koeff_multiplyed)
 			
@@ -382,14 +472,7 @@ func process_interpolation() -> bool:
 		
 		IS.FOREARM:
 			# Поворот предплечья без изменения угла плеча
-			var koeff_multiplyed:float
-			if _koeff_multiplyer == KOEFF:
-				koeff_multiplyed = _Koeff * _Koeff
-			else:
-				if _koeff_multiplyer == EXP:
-					koeff_multiplyed = _Koeff * _Koeff * _Koeff
-				else:
-					koeff_multiplyed = _Koeff
+			var koeff_multiplyed:float = apply_curve(_Koeff)
 			
 			Forearm_node.rotation = lerpf(_forearm_start_angle, _forearm_target_angle, koeff_multiplyed)
 			# define marker final position~

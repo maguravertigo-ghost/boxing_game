@@ -37,6 +37,17 @@ static var Blackberry_BLACK:ColorRect
 
 static var NPC_HUD:NPC_HUD_class
 
+# === TUNER~ лаборатория ощущений боя ===
+static var TUNER:DEBUG_TUNER_class
+static var TUNER_OPEN:bool = false
+# кривые фаз удара~ (индексы enum Drag_Marker_EX_class: NONE/KOEFF/EXP/SMOOTH/OUT)
+# замах - плавно, выброс - резко, возврат - мягко в конце
+static var TUNER_CURVES:Dictionary = {
+	"swing_curve": 6,   # KOEFF
+	"release_curve": 5, # NONE
+	"back_curve": 8,    # SMOOTH
+}
+
 
 
 # Конвертер RGB (0-255) → HEX
