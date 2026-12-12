@@ -70,7 +70,12 @@ func _ready() -> void:
 		size.x = abs(size.x)
 	
 	mouse_filter = MOUSE_FILTER_STOP
-	mouse_default_cursor_shape = CURSOR_MOVE
+	# курсор выставляем только когда глобальный rect положительный~
+	# внутри зеркального Boxer_RIGHT (scale.x = -1) размер отрицательный
+	# и движок печатает 'Rect2 size is negative' из Control::set_default_cursor_shape
+	var check_rect: Rect2 = get_global_rect()
+	if check_rect.size.x > 0.0 and check_rect.size.y > 0.0:
+		mouse_default_cursor_shape = CURSOR_MOVE
 	
 	if get_child_count() > 0:
 		label_link = get_child(0)
