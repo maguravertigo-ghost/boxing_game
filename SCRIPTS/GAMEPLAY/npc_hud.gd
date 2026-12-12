@@ -245,23 +245,26 @@ func Charge_Speech() -> void:
 	prints("Charge_Speech() : ", Current_speech)
 	Show_Baloon_speech()
 
+## Показать произвольную реплику в балуне NPC~
+## (используется, когда текст готовит не SPEECH_GENERATOR, а сам HUD - например RATING_ROOM)
+## строки разделяются символом '*' (он же G.nl в G.SHOW-строках), максимум STR_ARR.size() строк
+func Show_Speech(param_text:String) -> void:
+	if param_text == "":
+		return
+	Current_speech = param_text
+	Show_Baloon_speech()
+	# балун выезжает снизу и проявляется~
+	_Koeff_baloon = MIN
+	baloon_state = BS.FADE_IN
+
 func Show_Baloon_speech() -> void:
-	var Speech_ARR:Array = []
-	var operate_String:String = Current_speech
-	var Output_String:String
-	var cut_start_index:int
-	var cut_end_index:int
-	var STR_Label:Label
-	
-	#prints("operate: Show_Baloon_speech()")
+	# строки балуна разделяются '*'; переводы строки тоже считаем разделителем~
+	var operate_String:String = Current_speech.replace("\n", "*")
+	var lines:PackedStringArray = operate_String.split("*", false) # без пустых строк~
 	
 	for index:int in STR_count:
-		cut_start_index = 0
-		cut_end_index = operate_String.findn("*") # G.nl
-		Output_String = operate_String.substr(cut_start_index, (cut_end_index - cut_start_index))
-		operate_String = operate_String.trim_prefix(Output_String)
-		operate_String = operate_String.trim_prefix("*")
-		#prints("cut_start_index: ", cut_start_index, " / cut_end_index = ", cut_end_index)
-		#prints("index: ", index, " / Output_String = ", Output_String, " / operate_String = ", operate_String)
-		STR_Label = STR_ARR[index]
-		STR_Label.text = Output_String
+		var STR_Label:Label = STR_ARR[index]
+		if index < lines.size():
+			STR_Label.text = lines[index]
+		else:
+			STR_Label.text = ""
