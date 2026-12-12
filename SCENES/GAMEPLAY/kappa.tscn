@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3 uid="uid://beaxt24mtw8qc"]
+
+[ext_resource type="Texture2D" uid="uid://cj5epnp0joty6" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Kappa.png" id="1_pcj7m"]
+[ext_resource type="Script" uid="uid://tboneu02s254" path="res://SCRIPTS/GAMEPLAY/kappa.gd" id="2_20nhq"]
+
+[node name="Kappa" type="Sprite2D"]
+texture = ExtResource("1_pcj7m")
+script = ExtResource("2_20nhq")

@@ -1,0 +1,80 @@
+[gd_scene load_steps=6 format=3 uid="uid://o107mc5q3oae"]
+
+[ext_resource type="Script" uid="uid://cl24d0nao6cef" path="res://SCRIPTS/HUD/COMPONENTS/simple_bttn.gd" id="1_vhj1b"]
+[ext_resource type="Script" uid="uid://cnkikoph4nd27" path="res://SCRIPTS/HUD/COMPONENTS/hot_spot.gd" id="2_o52dp"]
+[ext_resource type="StyleBox" uid="uid://dw04jsu3vtdmm" path="res://ASSETS/STYLES/panel_shadow.tres" id="3_8c4ny"]
+[ext_resource type="Texture2D" uid="uid://gjh5thjsl0eg" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/Buy_bttn_press.png" id="4_0ytot"]
+[ext_resource type="Texture2D" uid="uid://c3epgr8cwn7wo" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/Buy_bttn_idle.png" id="5_6av2f"]
+
+[node name="Buy_bttn" type="Control" node_paths=PackedStringArray("Container_obj", "HOT_SPOT", "Pressed_texture", "Idle_texture")]
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -50.0
+offset_right = 100.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_vhj1b")
+Container_obj = NodePath("Container_obj")
+HOT_SPOT = NodePath("Container_obj/HOT_SPOT")
+Pressed_texture = NodePath("Container_obj/Pressed_texture")
+Idle_texture = NodePath("Container_obj/Idle_texture")
+
+[node name="Container_obj" type="Control" parent="."]
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HOT_SPOT" type="ColorRect" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0, 0, 0)
+script = ExtResource("2_o52dp")
+
+[node name="Shadow" type="Panel" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("3_8c4ny")
+
+[node name="Pressed_texture" type="TextureRect" parent="Container_obj"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_0ytot")
+
+[node name="Idle_texture" type="TextureRect" parent="Container_obj"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_6av2f")

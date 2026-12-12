@@ -1,0 +1,537 @@
+
+//~ HS.BASE
+L : 102.0, -15.0
+R : 96.0, 5.0
+
+//~ HS.SWING
+L : 75.0, 11.0
+R: 75.0, 25.0
+
+//~ HS.RELEASE - JAB/CROSS~
+L : 102.0, -16.0
+R: 212.781, -284.857
+
+//~ other hand pos while punching~
+L : 75.0, -129.0
+R: 193.0, -6.0
+
+//~ HS.BLOCK
+L : 103.0, -28.0
+R: 92.0, -20.0
+
+//~ HS.BLOCK new
+L : 74.0, -26.0
+R: 75.0, -11.0
+
+//~ HS.UPPER
+L : 117.0, 58.0
+R: 133.0, 59.0
+
+//~ HS.UPPER new swing
+L : 88.0, 26.0
+R: 100.0, 39.0
+
+//~ HS.UPPER new release
+L : 130.0, -65.0
+R: 126.0, -57.0
+
+//~ BODY - stun - range
+min : 7.0
+max: -12.0
+//~ HS_BODY.STUN
+L : 158.0, 66.0
+R: 184.0, 73.0
+
+move_limb(LEFT_HAND, Koeff_L)
+move_limb(RIGHT_HAND, Koeff_R)
+
+
+L_Gloves_overlay
+R_Gloves_overlay
+Pants_overlay
+L_Shoes_overlay
+R_Shoes_overlay
+
+Bio_Screen
+Bio_Icon
+
+153,51,204
+
+@export var target_L_ARM: Drag_Arm_class
+@export var target_R_ARM: Drag_Arm_class
+@export var target_Head: Drag_Head_class
+@export var target_Body: Drag_Body_class
+
+base stance^
+RA = (67.781, -267.857) / mag: 87.771 , ang: 8.612
+LA = (128.781, -280.857) / mag: 103.843 , ang: -5.592
+RL = mag: 120.0 , ang: 11.0
+LL = mag: 120.0 , ang: 0.0
+
+block^
+RA = (49.5825, -288.6549)
+LA = (81.08588, -302.3246)
+
+swing - замах правой для джеба
+RA = (45.781, -238.857)
+swing - замах левой для кросса
+LA = (96.78101, -244.857)
+выброс руки
+LA = (208.0859, -300.3246) / mag: 192 , ang: -3.431
+RA = (175.5825, -289.6549) / mag: 71.699 , ang: 2.004
+
+swing uppercut
+RA = (60.33418, -148.4052)
+LA = (75.08588, -145.3246)
+uppercut top y
+RA = (73.33418, -364.4052)
+LA = (99.87361, -367.6294)
+
+stun
+RA = (29.19796, -112.9955)
+LA = (92.33163, -135.1758)
+
+var stun_forearm_base_angle:float
+var stun_forearm_offset_angle:float
+
+	Area_HEAD.body_entered.connect(Hit_Head)
+	Area_BODY.body_entered.connect(Hit_Body)
+	Area_BLOCK.body_entered.connect(Hit_Block)
+
+head_
+base = 9.0 / -23.0
+low = 10.0 / +23.0
+hurt = -50.0
+
+E 0:00:02:991   drag_marker.gd:70 @ _ready(): Rect2 size is negative, this is not supported. Use Rect2.abs() to get a Rect2 with a positive size.
+  <Исходный код C++>./core/math/rect2.h:185 @ has_point()
+  <Трассировка стека>drag_marker.gd:70 @ _ready()
+                drag_rotary.gd:9 @ _ready()
+                drag_limb.gd:6 @ _ready()
+
+
+#99564d / #6a3924 / #4f2124
+#0c0f12
+
+
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		process_mode = Node.PROCESS_MODE_DISABLED
+		
+Fight Ricardo Monzon ?
+Purse for the fight is,
+ Win  = $4000
+ Loss = $2000
+ Draw = $3000
+
+#006b4b
+
+yellow_n_black_
+
+# trainer SELECT:
+A:
+Hire me and you will*
+start with $2000 in the*
+bank.
+B:
+Hire me and you will start
+with $0, but if you win your
+first 5 fights I'll give you a
+$5000 bonus.
+
+# manager - speak~ start career:
+People raised eyebrows*
+when I signed you kid, but*
+I see potential in you. Let's*
+prove the doubters wrong.
++++
+Some people said I was
+wasting my time with you
+kid. But I have seen you
+sparring and I like what
+I see. I think you could
+be a diamond in the rough.
+
+# start career - trainer speak:
+Let's start this career with*
+a win kid. Tich Wighton*
+shouldn't cause you too*
+many problems.
+# start career - trainer at trainig room~
+Keep focused and use
+your jab. Let's get this
+career started with a win!
+
+
+Tich Wighton: description:
+A slow, light punching
+journeyman. Fights
+defensiveley but is
+easy to hit.
+
+Jesus Sanchez: description:
+A slow brawler with
+decent power. Is
+open to counters
+and has a suspect chin.
+
+Ricardo Monzon: description:
+A very basic defensive
+boxer. Doesn't carry
+much power and is easily
+pushed back to the ropes.
+
+Marcel Leonet: description:
+A good technical Boxer
+with a high work rate
+but low punching power.
+Has a reputation for beating
+unprepaired prospects.
+
+Jose Ramos: description:
+A defensive boxer
+with avarage power.
+Can be quite durable
+and often wins on points.
+
+Clubber Payne: description:
+A crude brawler with
+an agressive style.
+Does carry some power
+but is slow and predictable.
+
+Darnell Toney: description:
+A slow but powerful
+pressure fighter.
+Can be dangerous but
+has been knocked out
+early in the past.
+
+Carl Lewison: description:
+A skilled technical
+boxer. Uses his jab
+well and doesn't take
+many risks. Has a good
+defense but can be hurt.
+
+Billy Webber: description: (Billy_Webber)
+An agressive boxer
+with a high workrate.
+Doesn't carry huge
+power but can wear down
+opponents over time.
+
+Howard Mason: description: (Howard_Mason)
+A reasonably slow
+defensive boxer. Has
+good power and looks
+for big counter uppercuts.
+Can be outboxed.
+
+Mikkel Nielsen: description: (Howard_Mason)
+An all round skillful
+boxer. Has dangerous
+power and a good
+defense. Can sometimes
+be a slow starter.
+
+Kim Yo-Soo: description: (Kim_Yo_Soo)
+A strong pressure
+fighter who throws a
+lot of punches. Has an
+iron chin so very rarely
+loses by knockout.
+
+Tony Adrizzone: description:
+A highly agressive
+brawler. Hits hard and
+has a high work rate.
+Can overwhelm opponents
+early and win by knockout.
+
+Igor Valinsky: description: (Igor_Valinsky)
+A very strong boxer
+with knockout power.
+Can be a slow starter,
+has been outboxed by more
+skilled boxers in the past.
+
+TRAINER~
+
+Match - first round: 10-8
+Great first round champ,
+We know we can hurt this
+guy, now box his ears off.
+
+Trainer: score 9-10:
+You are taking too many*
+punches kid, don't rush in.*
+Lets try to get back into*
+the fight this round.
+
+Trainer: score 9-10: 2-3 round
+This fight could go either*
+way kid, you got to go out*
+there and win this round.
+
+Trainer: score 10-9:
+Good round Champ,*
+stick to the game plan*
+and keep focused.
++++
+Great Boxing kid, you
+landed the better shots
+in that round.
++++
+Lovely boxing champ.
+Keep switched on and
+if you see an opening
+hit him with the uppercut.
++++
+Excellent work kid, you
+are boxing well. Remember
+if you stun him, Hit him
+with a cross or an uppercut.
++++
+You are in the driving seat
+kid. Don't take any risks
+and the win is in the bag.
+(*** if own score is more - not less)
++++
+We are winning kid but
+it's close. We can't afford
+any slip ups. Keep focused,
+if you get stunned cover up.
+(*** if own score is 29-28 - close)
++++(career start)
+Let's start this career with*
+a win kid. Tich Wighton*
+shouldn't case you too*
+many problems.
+
+
+Trainer: after match - loose: (in training room)
+Don't sweat it kid, it could
+happen to anyone. Just got
+to get right back in there.
+
+# next : at rating room:
+I know you can beat this
+guy, take your time, use
+your jab ad if you stun him
+don't let him off the hook.
+
+Trainer: after match - win:
+Good work son, thats the
+way to start a career.
+Don't forget to hit the
+gym, improve your stats.
++++
+That's how it's done, keep
+it up champ.
+Make sure you work on
+power kid. Having a big
+punch can win you a
+fight you were losing.
++++
+Great win kid, you looked
+good out there today.
+A good chin is one of
+the most valuable assets
+a young boxer can have.
+(*** in training room)
++++
+Five wins in a row kid
+you are looking like a
+real prospect!
+(*** in training room)
++++
+Great win kid, you looked
+good out there today.
+Improving health means you
+can take more punches and
+keep standing. Not sure
+that is a good thing.
+(*** in training room)
+
+Trainer: in rating after first - win:
+Lets build some experience
+in the lower ranks. We could
+fight Wighton again or take
+on Ricardo Monzon.
++++
+Maybe we should slow
+down a bit kid, get some
+rounds under your belt
+before taking on these
+higher level guys. (when opponent ahead is stats over than own)
++++ fight before:
+Fight Ricardo Monzon ?*
+Purse for the fight is,*
+ Win  = $4000*
+ Loss = $2000*
+ Draw = $3000
+Fight Ricardo Monzon ?*Purse for the fight is,* Win  = $4000* Loss = $2000* Draw = $3000
+
+Manager: after match - any:
+How about a little cash
+bonus to get you off to
+a good start kid. Watch
+this video for me and
+I'll give you $4000 to go
+towards your training.
++++
+If you do me a favour
+by watching this video
+then I will invest $4000
+towards your training.
+This is a business after
+all.
+--- (*** in training room) - mabe a champion is changed~
+This kid Jermain Carlo
+Just had his debut, he
+looked really impressive.
+I think your paths will
+meet sooner or later.
++++
+Fantastic stuff kid, looks
+like old Terry still knows
+a prospect when he see's
+one. Keep doing what you
+are doing son.
++++(beginning of career)
+You have a bit of a
+reputation as being a bit
+of a headcase kid.
+Thats one of the main
+reasons I signed you up!
+
+Trainer: in training room / after - win:
+That's how it's done, keep
+it up champ.
+Make sure you work on
+power kid. Having a big
+punch can win yo a
+fight you were losing.
+
+res://SCENES/GAMEPLAY/main.tscn::GDScript_58jek
+
+yellow_n_blue_
+
+  ERROR: Unable to open file: res://.godot/imported/30 (2).png-c4fa2ecd4cb145814ebb4df4066b97a2.ctex.
+  ERROR: Unable to open file: res://.godot/imported/17 (3).png-78129c7fe74aea2954e670b6721cd722.ctex.
+  ERROR: Unable to open file: res://.godot/imported/60 (1).png-b28fe980610c5467e6a1d235aec2077e.ctex.
+
+
+@export var Referee_count_0:CompressedTexture2D
+@export var Referee_count_1:CompressedTexture2D
+@export var Referee_done_0:CompressedTexture2D
+@export var Referee_done_1:CompressedTexture2D
+
+
+			var career_player_fighter:int = G.PLAYER_DATA.CAREER.boxer_index
+			var career_opponent_fighter:int = G.PLAYER_DATA.CAREER.opponent_index
+
+
+color1_fix_pos
+Mute_Sounds_
+
+Small_bttn_Next_
+Small_bttn_Prev_
+
+func _input(event: InputEvent) -> void:
+	# Обработка клавиш
+	if event.is_action_pressed("debug_process_off"):
+		if is_visible:
+			hide_ui()
+		else:
+			show_ui()
+		get_viewport().set_input_as_handled()
+	
+	if event.is_action_pressed("debug_process_on"):
+		if is_visible:
+			hide_ui()
+		get_viewport().set_input_as_handled()
+
+G.GAME_MANAGER.MATCH_PROCESS.Show_Referee(true, true)
+
+# KNOCKOUT~ ph3
+Body    : angle : -1.387375 / -93.691528
+R_Leg   : angle : -0.244936 / -10.445592
+L_Leg   : angle : 0.620424 / 30.459645
+Head    : angle : 0.750160 / -33.789717
+
+L_Hand : (-175.6131, -133.2739)
+R_Hand : (-95.28831, -23.3704)
+
+# KNOCKOUT~ ph2
+Body    : angle : -1.629661 / -93.691528
+R_Leg   : angle : -0.141573 / -10.445592
+L_Leg   : angle : 0.537746 / 30.459645
+Head    : angle : -1.005125 / -33.789717
+
+L_Hand : (-163.7722, -84.84354)
+R_Hand : (-68.76222, 7.942657)
+
+# throw hands~ ph 1
+Body    : angle : -0.122401
+R_Leg   : angle : -0.067918
+L_Leg   : angle : -0.391965
+Head    : angle : -0.518735
+
+L_Hand : (122.195, -397.0973)
+R_Hand : (152.1101, -326.9485)
+
+
+enum HS_KNOCKOUT{ PHASE_I, PHASE_II, PHASE_III, OFF }
+var knockout_state:int = HS_KNOCKOUT.OFF
+
+
+var KO_R_Hand_pos:Vector2 = Vector2(-83.32385, -17.92301)
+var KO_L_Hand_pos:Vector2 = Vector2(-151.5023, -83.97986)
+# koeff~
+var KO_Koeff_:float = MIN
+
+Vector2(mag, V_ang)
+
+base_stance:
+L_Arm_Marker: Vector2(112.47046661377, -0.08902979642153)
+R_Arm_Marker: Vector2(95.3070831298828, 0.1051174774766)
+
+Head_Marker: mag = 90.0 ; V_ang = 0.18499980866909
+Body_Marker: mag = 120.0 ; V_ang = -0.0081965373829
+L_Leg_Marker: mag = 90.0 ; V_ang = 0.01180559117347
+R_Leg_Marker: mag = 90.0 ; V_ang = 0.17540015280247
+Boxer_Marker: mag = 120.0 ; V_ang = 0.0
+
+block:
+L_Arm_Marker: Vector2(62.149845123291, -0.57885390520096)
+R_Arm_Marker: Vector2(63.1339263916016, -0.20739504694939)
+
+cross: left arm~
+>> swing:
+L_Arm_Marker: Vector2(65.9488754272461, 0.16757912933826)
+>> release:
+L_Arm_Marker: Vector2(189.288955688477, -0.18597264587879)
+>> swing uppercut:
+L_Arm_Marker: mag = 90.7139739990234 ; V_ang = 1.11017549037933
+>> release:
+L_Arm_Marker: mag = 90.7139739990234 ; V_ang = 1.11017549037933
+
+jab: right arm~
+>> swing:
+R_Arm_Marker: Vector2(64.2282867431641, 0.63309115171432)
+>> release:
+R_Arm_Marker: Vector2(198.691543579102, -0.09577195346355)
+>> swing uppercut:
+L_Arm_Marker: mag = 83.6552734375 ; V_ang = 1.06695258617401
+>> release:
+L_Arm_Marker: mag = 133.201843261719 ; V_ang = -0.99164134263992
+
+
+L_Arm_Marker: mag = 124.004035949707 ; V_ang = 0.00806434173137
+R_Arm_Marker: mag = 106.569229125977 ; V_ang = 0.10340346395969
+Head_Marker: mag = 90.0 ; V_ang = 0.0
+Body_Marker: mag = 120.0 ; V_ang = 0.0
+L_Leg_Marker: mag = 90.0 ; V_ang = 0.01111133210361
+R_Leg_Marker: mag = 90.0 ; V_ang = -0.20632322132587
+Boxer_Marker: mag = 120.0 ; V_ang = 0.0

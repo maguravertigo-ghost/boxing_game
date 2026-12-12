@@ -1,0 +1,78 @@
+[gd_scene load_steps=5 format=3 uid="uid://ddc36jhn83tyi"]
+
+[ext_resource type="Script" uid="uid://cg8ishekkg5uf" path="res://SCRIPTS/HUD/COMPONENTS/stat_block.gd" id="1_l1gyc"]
+[ext_resource type="FontVariation" uid="uid://c41ye4mbl4j1g" path="res://ASSETS/STYLES/panel_Label.tres" id="2_blgo0"]
+[ext_resource type="PackedScene" uid="uid://bciok1h7ttal0" path="res://SCENES/HUD/INTERFACE/stat_point.tscn" id="3_c2v1l"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0ovqe"]
+content_margin_left = 12.0
+draw_center = false
+
+[node name="SB" type="Panel" node_paths=PackedStringArray("Caption", "Units")]
+custom_minimum_size = Vector2(0, 60)
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_0ovqe")
+script = ExtResource("1_l1gyc")
+Caption = NodePath("MarginContainer/HBoxContainer/String_Label")
+Units = NodePath("MarginContainer/HBoxContainer/Units")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 3
+
+[node name="HBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="String_Label" type="Label" parent="MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 9.0
+theme_override_colors/font_color = Color(0.846703, 0.835747, 0.965557, 1)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("2_blgo0")
+text = "STATISTICS"
+vertical_alignment = 1
+
+[node name="Units" type="HBoxContainer" parent="MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="SP" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP2" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP3" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP4" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP5" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP6" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP7" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP8" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP9" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2
+
+[node name="SP10" parent="MarginContainer/HBoxContainer/Units" instance=ExtResource("3_c2v1l")]
+layout_mode = 2

@@ -1,0 +1,69 @@
+[gd_scene load_steps=6 format=3 uid="uid://e40b0e180sv7"]
+
+[ext_resource type="Script" uid="uid://cl24d0nao6cef" path="res://SCRIPTS/HUD/COMPONENTS/simple_bttn.gd" id="1_ox3te"]
+[ext_resource type="Script" uid="uid://cnkikoph4nd27" path="res://SCRIPTS/HUD/COMPONENTS/hot_spot.gd" id="2_f1tlg"]
+[ext_resource type="StyleBox" uid="uid://dw04jsu3vtdmm" path="res://ASSETS/STYLES/panel_shadow.tres" id="3_icr0o"]
+[ext_resource type="Texture2D" uid="uid://bv02g27ybe2pr" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/New_Career_bttn_pressed.png" id="4_ve7ve"]
+[ext_resource type="Texture2D" uid="uid://di16b41oo10hg" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/New_Career_bttn_idle.png" id="5_f5nt0"]
+
+[node name="New_Career_bttn" type="Control" node_paths=PackedStringArray("Container_obj", "HOT_SPOT", "Pressed_texture", "Idle_texture")]
+custom_minimum_size = Vector2(300, 100)
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_ox3te")
+Container_obj = NodePath("Container_obj")
+HOT_SPOT = NodePath("Container_obj/HOT_SPOT")
+Pressed_texture = NodePath("Container_obj/Pressed_texture")
+Idle_texture = NodePath("Container_obj/Idle_texture")
+
+[node name="Container_obj" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HOT_SPOT" type="ColorRect" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0, 0, 0)
+script = ExtResource("2_f1tlg")
+
+[node name="Shadow" type="Panel" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("3_icr0o")
+
+[node name="Pressed_texture" type="TextureRect" parent="Container_obj"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_ve7ve")
+
+[node name="Idle_texture" type="TextureRect" parent="Container_obj"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_f5nt0")

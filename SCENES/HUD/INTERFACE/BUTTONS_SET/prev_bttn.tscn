@@ -1,0 +1,65 @@
+[gd_scene load_steps=5 format=3 uid="uid://bys3psibdci0d"]
+
+[ext_resource type="Script" uid="uid://cl24d0nao6cef" path="res://SCRIPTS/HUD/COMPONENTS/simple_bttn.gd" id="1_tf7ih"]
+[ext_resource type="Script" uid="uid://cnkikoph4nd27" path="res://SCRIPTS/HUD/COMPONENTS/hot_spot.gd" id="2_mtjn1"]
+[ext_resource type="Texture2D" uid="uid://dxv2v6gmcokos" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/Category_bttn_Prev.png" id="3_612l8"]
+[ext_resource type="Texture2D" uid="uid://cqmkh1c3oku2p" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/Category_bttn_Prev_pressed.png" id="3_mo6wh"]
+
+[node name="Prev_bttn" type="Control" node_paths=PackedStringArray("Container_obj", "HOT_SPOT", "Pressed_texture", "Idle_texture")]
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 3
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -80.5
+offset_right = 160.0
+offset_bottom = 80.5
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_tf7ih")
+Container_obj = NodePath("Container_obj")
+HOT_SPOT = NodePath("Container_obj/HOT_SPOT")
+Pressed_texture = NodePath("Container_obj/Pressed_texture")
+Idle_texture = NodePath("Container_obj/Idle_texture")
+
+[node name="Container_obj" type="Control" parent="."]
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HOT_SPOT" type="ColorRect" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0, 0, 0)
+script = ExtResource("2_mtjn1")
+
+[node name="Pressed_texture" type="TextureRect" parent="Container_obj"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_mo6wh")
+
+[node name="Idle_texture" type="TextureRect" parent="Container_obj"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_612l8")

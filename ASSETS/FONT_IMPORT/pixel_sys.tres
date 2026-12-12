@@ -1,0 +1,4 @@
+[gd_resource type="SystemFont" format=3 uid="uid://3yw5bsgneqm7"]
+
+[resource]
+multichannel_signed_distance_field = true

@@ -1,0 +1,938 @@
+[gd_scene load_steps=52 format=3 uid="uid://d1m3jfajnhgd3"]
+
+[ext_resource type="Script" uid="uid://cufewb8h2mba6" path="res://SCRIPTS/BOXER/rigid_boxer.gd" id="1_0drb5"]
+[ext_resource type="Texture2D" uid="uid://bjffrjsyljxd4" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Body.png" id="2_rbvfj"]
+[ext_resource type="Script" uid="uid://flmk1krkhoyj" path="res://SCRIPTS/BOXER/physics_solver.gd" id="2_wemu7"]
+[ext_resource type="Script" uid="uid://bny2mmqcamj6u" path="res://SCRIPTS/BOXER/skin_colorizer.gd" id="3_nkfg6"]
+[ext_resource type="Script" uid="uid://cq2vip3xdo3ya" path="res://SCRIPTS/BOXER/head_controller.gd" id="4_2tijo"]
+[ext_resource type="Shader" uid="uid://ckw5wls71lab8" path="res://ASSETS/SHADERS/colorizer.gdshader" id="4_ecpk7"]
+[ext_resource type="Texture2D" uid="uid://byrjw5bpbuam0" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Boxer_Shadow.png" id="4_pn8j8"]
+[ext_resource type="Script" uid="uid://h5xada2uxyjs" path="res://SCRIPTS/BOXER/body_controller.gd" id="5_7rm0f"]
+[ext_resource type="Script" uid="uid://b17xnnk1h0ojr" path="res://SCRIPTS/BOXER/arm_controller.gd" id="6_dojkd"]
+[ext_resource type="Script" uid="uid://cyqxgligri3xj" path="res://SCRIPTS/BOXER/shoulders_controller.gd" id="7_i12t8"]
+[ext_resource type="Texture2D" uid="uid://lsub5hghxbx0" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Head.png" id="8_wemu7"]
+[ext_resource type="Texture2D" uid="uid://c0kcbmuh0mblm" path="res://ASSETS/GRAPHICS/PANTS/red_&_w_stars.png" id="9_2tijo"]
+[ext_resource type="Texture2D" uid="uid://c81it60gny083" path="res://ASSETS/GRAPHICS/GLOVES/blue_L.png" id="9_ecpk7"]
+[ext_resource type="Script" uid="uid://dqwvn6nh76tn2" path="res://SCRIPTS/DEBUG/drag_arm_IK_ex.gd" id="12_faljd"]
+[ext_resource type="Texture2D" uid="uid://kx7f0iekseew" path="res://ASSETS/GRAPHICS/GLOVES/blue_R.png" id="12_nkfg6"]
+[ext_resource type="Texture2D" uid="uid://bh5012oxhhuj6" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_shoulder.png" id="12_vf888"]
+[ext_resource type="Texture2D" uid="uid://6lnb3yo6hjsg" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_forearm.png" id="13_pn8j8"]
+[ext_resource type="Texture2D" uid="uid://b7j56y5a7gvm7" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_shoulder.png" id="15_fxrt8"]
+[ext_resource type="Texture2D" uid="uid://c72bm0dctdqtc" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_forearm.png" id="16_2tijo"]
+[ext_resource type="Texture2D" uid="uid://c1y3ircxugq7r" path="res://ASSETS/GRAPHICS/SHOES/blue_n_white_L.png" id="16_8op53"]
+[ext_resource type="Script" uid="uid://co2n5kg8epgn0" path="res://SCRIPTS/BOXER/area_sensor.gd" id="17_2tijo"]
+[ext_resource type="PackedScene" uid="uid://b2sphbhdqylt7" path="res://SCENES/DEBUG/cross.tscn" id="17_halof"]
+[ext_resource type="Texture2D" uid="uid://3fybgggjvphq" path="res://ASSETS/GRAPHICS/SHOES/blue_n_white_R.png" id="18_q7oh3"]
+[ext_resource type="Texture2D" uid="uid://d2spw4bp7y2jn" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_Leg.png" id="20_e3u33"]
+[ext_resource type="Script" uid="uid://cn7jebjk8tj70" path="res://SCRIPTS/BOXER/area_sensor_ex.gd" id="22_7rm0f"]
+[ext_resource type="Script" uid="uid://byblwx062fetu" path="res://SCRIPTS/DEBUG/drag_marker_ex.gd" id="22_e3u33"]
+[ext_resource type="Texture2D" uid="uid://dkk57kqlinmna" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_Leg.png" id="22_faljd"]
+[ext_resource type="StyleBox" uid="uid://bejobfa6hn7op" path="res://ASSETS/STYLES/LA_paneltres.tres" id="22_fxrt8"]
+[ext_resource type="Script" uid="uid://c677h65rkhkhy" path="res://SCRIPTS/DEBUG/drag_arm.gd" id="24_pn8j8"]
+[ext_resource type="StyleBox" uid="uid://b178odopbjr8t" path="res://ASSETS/STYLES/RA_panel.tres" id="25_2tijo"]
+[ext_resource type="FontVariation" uid="uid://b7q8o76xhan6l" path="res://ASSETS/STYLES/Base_bttn_FONT.tres" id="25_e3u33"]
+[ext_resource type="StyleBox" uid="uid://cf34ontycwh7l" path="res://ASSETS/STYLES/Limb_panel.tres" id="26_e3u33"]
+[ext_resource type="Script" uid="uid://cmxo1vk0rm36o" path="res://SCRIPTS/DEBUG/drag_limb.gd" id="27_fxrt8"]
+[ext_resource type="Script" uid="uid://itbhr4s3enm7" path="res://SCRIPTS/DEBUG/drag_body.gd" id="28_2tijo"]
+[ext_resource type="StyleBox" uid="uid://bixwib4sw0ms1" path="res://ASSETS/STYLES/Body_panel.tres" id="28_faljd"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_halof"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/MODULATE = Color(1, 1, 1, 1)
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vf888"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/MODULATE = Color(1, 1, 1, 1)
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2tijo"]
+radius = 25.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dojkd"]
+radius = 22.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2tijo"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/MODULATE = Color(1, 1, 1, 1)
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e3u33"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/MODULATE = Color(1, 1, 1, 1)
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nkfg6"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/MODULATE = Color(1, 1, 1, 1)
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_fxrt8"]
+radius = 48.1664
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_faljd"]
+radius = 25.318
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pn8j8"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/MODULATE = Color(1, 1, 1, 1)
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxrt8"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/MODULATE = Color(1, 1, 1, 1)
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fxrt8"]
+size = Vector2(131, 90)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_i12t8"]
+radius = 70.0071
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2tijo"]
+size = Vector2(84, 98)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7rm0f"]
+radius = 32.0156
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_halof"]
+resource_local_to_scene = true
+bg_color = Color(1, 0.94902, 0.388235, 0.305882)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.47451, 0.211765, 0.0392157, 0.156863)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Rigid_Boxer" type="Node2D" node_paths=PackedStringArray("Boxer_Marker", "Body_Marker", "Head_Marker", "R_Leg_Marker", "L_Leg_Marker", "R_Arm_Marker", "L_Arm_Marker", "HEAD_Controller", "BODY_Controller", "R_ARM_Controller", "L_ARM_Controller", "Alpha_GROUP_ARR", "head_sprite", "Body_tatoo", "R_shoulder_tatoo", "R_forearm_tatoo", "L_shoulder_tatoo", "L_forearm_tatoo", "R_Leg_tatoo", "L_Leg_tatoo", "R_glove_sprite", "L_glove_sprite", "R_shoe_sprite", "L_shoe_sprite", "pants_sprite", "target_L_ARM", "target_R_ARM", "target_Head", "target_Body", "target_L_LEG", "target_R_LEG", "Area_BLOCK", "Area_HEAD", "Area_BODY", "Area_L_ARM", "Area_R_ARM", "Sensor_BLOCK", "Sensor_HEAD", "Sensor_BODY", "Sensor_L_ARM", "Sensor_R_ARM", "Skin_Colorizer", "Cross_ARR", "PHYSICS", "Shadow", "Marker_Head_top", "Marker_Body_bottom", "Z_PARTS_ARR")]
+texture_filter = 1
+script = ExtResource("1_0drb5")
+Boxer_Marker = NodePath("Boxer_Marker")
+Body_Marker = NodePath("BOXER/Body_Marker")
+Head_Marker = NodePath("BOXER/BODY/Head_Marker")
+R_Leg_Marker = NodePath("BOXER/BODY/R_Leg_Marker")
+L_Leg_Marker = NodePath("BOXER/BODY/L_Leg_Marker")
+R_Arm_Marker = NodePath("BOXER/BODY/R_Arm_Marker")
+L_Arm_Marker = NodePath("BOXER/BODY/L_Arm_Marker")
+HEAD_Controller = NodePath("HEAD_Controller")
+BODY_Controller = NodePath("BODY_Controller")
+R_ARM_Controller = NodePath("R_ARM_Controller")
+L_ARM_Controller = NodePath("L_ARM_Controller")
+Alpha_GROUP_ARR = [NodePath("BOXER/BODY/L_ARM/L_shoulder_sprite2d (*SH)"), NodePath("BOXER/BODY/L_ARM/L_shoulder_sprite2d (*SH)/L_shoulder_tatoo"), NodePath("BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)"), NodePath("BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)/L_forearm_tatoo"), NodePath("BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)/L_Gloves_overlay"), NodePath("BOXER/BODY/L_LEG/L_Leg_spr (*SH)"), NodePath("BOXER/BODY/L_LEG/L_Leg_spr (*SH)/L_Leg_tatoo"), NodePath("BOXER/BODY/L_LEG/L_Leg_spr (*SH)/L_Shoes_overlay"), NodePath("BOXER/BODY/R_LEG/R_Leg_spr (*SH)"), NodePath("BOXER/BODY/R_LEG/R_Leg_spr (*SH)/R_Leg_tatoo"), NodePath("BOXER/BODY/R_LEG/R_Leg_spr (*SH)/R_Shoes_overlay"), NodePath("BOXER/BODY/Body_spr (*SH)"), NodePath("BOXER/BODY/Body_spr (*SH)/Body_tatoo"), NodePath("BOXER/BODY/Body_spr (*SH)/Pants_overlay"), NodePath("BOXER/BODY/HEAD/Head_spr"), NodePath("BOXER/BODY/R_ARM/R_shoulder_sprite2d (*SH)"), NodePath("BOXER/BODY/R_ARM/R_shoulder_sprite2d (*SH)/R_shoulder_tatoo"), NodePath("BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)"), NodePath("BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)/R_forearm_tatoo"), NodePath("BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)/R_Gloves_overlay")]
+head_sprite = NodePath("BOXER/BODY/HEAD/Head_spr")
+Body_tatoo = NodePath("BOXER/BODY/Body_spr (*SH)/Body_tatoo")
+R_shoulder_tatoo = NodePath("BOXER/BODY/R_ARM/R_shoulder_sprite2d (*SH)/R_shoulder_tatoo")
+R_forearm_tatoo = NodePath("BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)/R_forearm_tatoo")
+L_shoulder_tatoo = NodePath("BOXER/BODY/L_ARM/L_shoulder_sprite2d (*SH)/L_shoulder_tatoo")
+L_forearm_tatoo = NodePath("BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)/L_forearm_tatoo")
+R_Leg_tatoo = NodePath("BOXER/BODY/R_LEG/R_Leg_spr (*SH)/R_Leg_tatoo")
+L_Leg_tatoo = NodePath("BOXER/BODY/L_LEG/L_Leg_spr (*SH)/L_Leg_tatoo")
+R_glove_sprite = NodePath("BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)/R_Gloves_overlay")
+L_glove_sprite = NodePath("BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)/L_Gloves_overlay")
+R_shoe_sprite = NodePath("BOXER/BODY/R_LEG/R_Leg_spr (*SH)/R_Shoes_overlay")
+L_shoe_sprite = NodePath("BOXER/BODY/L_LEG/L_Leg_spr (*SH)/L_Shoes_overlay")
+pants_sprite = NodePath("BOXER/BODY/Body_spr (*SH)/Pants_overlay")
+target_L_ARM = NodePath("Drag_Left_ARM")
+target_R_ARM = NodePath("Drag_Right_ARM")
+target_Head = NodePath("Drag_HEAD")
+target_Body = NodePath("Drag_BODY")
+target_L_LEG = NodePath("Drag_Left_LEG")
+target_R_LEG = NodePath("Drag_Right_LEG")
+Area_BLOCK = NodePath("BOXER/BODY/Area_BLOCK")
+Area_HEAD = NodePath("BOXER/BODY/HEAD/Area_HEAD")
+Area_BODY = NodePath("BOXER/BODY/Area_BODY")
+Area_L_ARM = NodePath("BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)/Area_L_ARM")
+Area_R_ARM = NodePath("BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)/Area_R_ARM")
+Sensor_BLOCK = NodePath("BOXER/BODY/Area_BLOCK2")
+Sensor_HEAD = NodePath("BOXER/BODY/HEAD/Area_HEAD2")
+Sensor_BODY = NodePath("BOXER/BODY/Area_BODY2")
+Sensor_L_ARM = NodePath("BOXER/BODY/L_ARM/L_FOREARM/L_FIST/Area_L_ARM")
+Sensor_R_ARM = NodePath("BOXER/BODY/R_ARM/R_FOREARM/R_FIST/Area_R_ARM")
+Skin_Colorizer = NodePath("SKIN_COLORIZER")
+Cross_ARR = [NodePath("BOXER/BODY/L_ARM/L_FOREARM/Cross"), NodePath("BOXER/BODY/L_ARM/Cross"), NodePath("BOXER/BODY/R_ARM/R_FOREARM/Cross"), NodePath("BOXER/BODY/R_ARM/Cross"), NodePath("BOXER/BODY/HEAD/Cross"), NodePath("BOXER/BODY/Cross"), NodePath("BOXER/BODY/L_LEG/L_Leg_spr (*SH)/Cross"), NodePath("BOXER/BODY/R_LEG/R_Leg_spr (*SH)/Cross")]
+PHYSICS = NodePath("PHYSICS")
+Shadow = NodePath("Shadow")
+Marker_Head_top = NodePath("BOXER/BODY/Marker_Head_top")
+Marker_Body_bottom = NodePath("BOXER/BODY/Marker_Body_bottom")
+Z_PARTS_ARR = [NodePath("BOXER/BODY/L_ARM"), NodePath("BOXER/BODY/L_LEG"), NodePath("BOXER/BODY/R_LEG"), NodePath("BOXER/BODY/Body_spr (*SH)"), NodePath("BOXER/BODY/HEAD"), NodePath("BOXER/BODY/R_ARM")]
+metadata/_edit_horizontal_guides_ = [-257.0, -247.0, -155.0, -111.0, -299.0]
+metadata/_edit_vertical_guides_ = [3.0, 97.0, 203.0, 39.0, 126.0, 228.0]
+
+[node name="PHYSICS" type="Node" parent="." node_paths=PackedStringArray("Boxer_link")]
+script = ExtResource("2_wemu7")
+Boxer_link = NodePath("..")
+
+[node name="SKIN_COLORIZER" type="Node" parent="." node_paths=PackedStringArray("skin_textures", "target_nodes")]
+script = ExtResource("3_nkfg6")
+skin_textures = [NodePath("../BOXER/BODY/Body_spr (*SH)"), NodePath("../BOXER/BODY/L_ARM/L_shoulder_sprite2d (*SH)"), NodePath("../BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)"), NodePath("../BOXER/BODY/R_ARM/R_shoulder_sprite2d (*SH)"), NodePath("../BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)"), NodePath("../BOXER/BODY/L_LEG/L_Leg_spr (*SH)"), NodePath("../BOXER/BODY/R_LEG/R_Leg_spr (*SH)"), NodePath("../BOXER/BODY/HEAD/Head_spr")]
+base_color_0 = Color(0.592157, 0.337255, 0.309804, 1)
+base_color_1 = Color(0.423529, 0.227451, 0.145098, 1)
+base_color_2 = Color(0.305882, 0.129412, 0.141176, 1)
+new_color_1 = Color(0.764706, 0.4, 0.270588, 1)
+new_color_2 = Color(0.423529, 0.227451, 0.145098, 1)
+target_nodes = [NodePath("../BOXER/BODY/Body_spr (*SH)"), NodePath("../BOXER/BODY/L_ARM/L_shoulder_sprite2d (*SH)"), NodePath("../BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)"), null, null, null]
+
+[node name="HEAD_Controller" type="Node" parent="." node_paths=PackedStringArray("Boxer_link", "target_Head")]
+script = ExtResource("4_2tijo")
+Boxer_link = NodePath("..")
+target_Head = NodePath("../BOXER/BODY/Head_Marker")
+
+[node name="BODY_Controller" type="Node" parent="." node_paths=PackedStringArray("Boxer_link", "target_Body")]
+script = ExtResource("5_7rm0f")
+Boxer_link = NodePath("..")
+target_Body = NodePath("../BOXER/Body_Marker")
+
+[node name="L_ARM_Controller" type="Node" parent="." node_paths=PackedStringArray("Boxer_link", "target_Arm")]
+script = ExtResource("6_dojkd")
+Boxer_link = NodePath("..")
+target_Arm = NodePath("../BOXER/BODY/L_Arm_Marker")
+vec_base = Vector2(127.025, 0.016)
+vec_block = Vector2(57.267, 0.465)
+vec_swing_cross = Vector2(74.498, 0.21)
+vec_release_cross = Vector2(195.261, 0.225)
+vec_windup_uppercut = Vector2(90.714, 1.11)
+vec_release_uppercut = Vector2(90.714, 1.11)
+
+[node name="R_ARM_Controller" type="Node" parent="." node_paths=PackedStringArray("Boxer_link", "target_Arm")]
+script = ExtResource("6_dojkd")
+Boxer_link = NodePath("..")
+target_Arm = NodePath("../BOXER/BODY/R_Arm_Marker")
+vec_block = Vector2(68.627, 0.176)
+
+[node name="SHOULDERS_Controller" type="Node" parent="." node_paths=PackedStringArray("Boxer_link", "L_ARM_Controller", "R_ARM_Controller")]
+script = ExtResource("7_i12t8")
+Boxer_link = NodePath("..")
+L_ARM_Controller = NodePath("../L_ARM_Controller")
+R_ARM_Controller = NodePath("../R_ARM_Controller")
+
+[node name="LEGS_Controller" type="Node" parent="."]
+
+[node name="Shadow" type="Sprite2D" parent="."]
+scale = Vector2(3, 2.33333)
+texture = ExtResource("4_pn8j8")
+
+[node name="BOXER" type="Node2D" parent="."]
+
+[node name="BODY" type="Node2D" parent="BOXER"]
+position = Vector2(13, -155)
+
+[node name="L_ARM" type="Node2D" parent="BOXER/BODY"]
+position = Vector2(26, -92)
+
+[node name="L_shoulder_sprite2d (*SH)" type="Sprite2D" parent="BOXER/BODY/L_ARM"]
+material = SubResource("ShaderMaterial_halof")
+position = Vector2(0, -0.999992)
+rotation = -1.50098
+scale = Vector2(1.99978, 1.99978)
+texture = ExtResource("12_vf888")
+offset = Vector2(7.62939e-06, 20.5022)
+
+[node name="L_shoulder_tatoo" type="Sprite2D" parent="BOXER/BODY/L_ARM/L_shoulder_sprite2d (*SH)"]
+position = Vector2(-7.62939e-05, 20.5022)
+texture = ExtResource("12_vf888")
+
+[node name="L_FOREARM" type="Node2D" parent="BOXER/BODY/L_ARM"]
+position = Vector2(87, 0)
+
+[node name="L_forearm_sprite2d (*SH)" type="Sprite2D" parent="BOXER/BODY/L_ARM/L_FOREARM"]
+material = SubResource("ShaderMaterial_vf888")
+position = Vector2(2, 2)
+scale = Vector2(1.99968, 1.99968)
+texture = ExtResource("13_pn8j8")
+offset = Vector2(26, -2)
+
+[node name="L_forearm_tatoo" type="Sprite2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)"]
+position = Vector2(26.0042, -2.00006)
+texture = ExtResource("13_pn8j8")
+
+[node name="L_Gloves_overlay" type="Sprite2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)"]
+position = Vector2(42.5068, -3.50071)
+texture = ExtResource("9_ecpk7")
+
+[node name="Marker_Tip" type="Marker2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)"]
+position = Vector2(50, -1)
+
+[node name="Area_L_ARM" type="Area2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)" node_paths=PackedStringArray("Boxer_link")]
+visible = false
+position = Vector2(50.008, -0.9997)
+scale = Vector2(0.50008, 0.50008)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("17_2tijo")
+Boxer_link = NodePath("../../../../../..")
+is_arm = true
+arm_type = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)/Area_L_ARM"]
+visible = false
+z_index = 4000
+z_as_relative = false
+shape = SubResource("CircleShape2D_2tijo")
+debug_color = Color(0.94, 0.0846, 0.25568, 0.309804)
+
+[node name="Cross" parent="BOXER/BODY/L_ARM/L_FOREARM" instance=ExtResource("17_halof")]
+z_index = 3900
+
+[node name="L_FIST" type="Node2D" parent="BOXER/BODY/L_ARM/L_FOREARM"]
+position = Vector2(102, 0)
+
+[node name="Area_L_ARM" type="Node2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_FIST" node_paths=PackedStringArray("Boxer_link")]
+script = ExtResource("22_7rm0f")
+Boxer_link = NodePath("../../../../../..")
+recharge_delay_MAX = -1
+self_type = 1
+
+[node name="Area2D" type="Area2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_FIST/Area_L_ARM"]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/L_ARM/L_FOREARM/L_FIST/Area_L_ARM/Area2D"]
+visible = false
+shape = SubResource("CircleShape2D_dojkd")
+debug_color = Color(1, 0.0784314, 0, 0.419608)
+
+[node name="Cross" parent="BOXER/BODY/L_ARM" instance=ExtResource("17_halof")]
+z_index = 3900
+
+[node name="L_LEG" type="Node2D" parent="BOXER/BODY"]
+position = Vector2(42, 45)
+
+[node name="L_Leg_spr (*SH)" type="Sprite2D" parent="BOXER/BODY/L_LEG"]
+material = SubResource("ShaderMaterial_2tijo")
+rotation = 0.10472
+scale = Vector2(2, 2)
+texture = ExtResource("20_e3u33")
+offset = Vector2(0, 27.9999)
+
+[node name="L_Leg_tatoo" type="Sprite2D" parent="BOXER/BODY/L_LEG/L_Leg_spr (*SH)"]
+position = Vector2(-0.0567627, 28.1602)
+texture = ExtResource("20_e3u33")
+
+[node name="L_Shoes_overlay" type="Sprite2D" parent="BOXER/BODY/L_LEG/L_Leg_spr (*SH)"]
+position = Vector2(-0.398729, 39.2567)
+texture = ExtResource("16_8op53")
+
+[node name="Cross" parent="BOXER/BODY/L_LEG/L_Leg_spr (*SH)" instance=ExtResource("17_halof")]
+z_index = 3900
+scale = Vector2(0.5, 0.5)
+
+[node name="R_LEG" type="Node2D" parent="BOXER/BODY"]
+position = Vector2(-34, 44)
+
+[node name="R_Leg_spr (*SH)" type="Sprite2D" parent="BOXER/BODY/R_LEG"]
+material = SubResource("ShaderMaterial_e3u33")
+rotation = 0.261799
+scale = Vector2(2, 2)
+texture = ExtResource("22_faljd")
+offset = Vector2(-4.5, 30.4999)
+
+[node name="R_Leg_tatoo" type="Sprite2D" parent="BOXER/BODY/R_LEG/R_Leg_spr (*SH)"]
+position = Vector2(-4.95656, 29.7982)
+texture = ExtResource("22_faljd")
+offset = Vector2(0.5, 0.5)
+
+[node name="R_Shoes_overlay" type="Sprite2D" parent="BOXER/BODY/R_LEG/R_Leg_spr (*SH)"]
+position = Vector2(-7.06859, 41.2345)
+texture = ExtResource("18_q7oh3")
+
+[node name="Cross" parent="BOXER/BODY/R_LEG/R_Leg_spr (*SH)" instance=ExtResource("17_halof")]
+z_index = 3900
+scale = Vector2(0.5, 0.5)
+
+[node name="Body_spr (*SH)" type="Sprite2D" parent="BOXER/BODY"]
+material = SubResource("ShaderMaterial_nkfg6")
+scale = Vector2(2, 2)
+texture = ExtResource("2_rbvfj")
+offset = Vector2(0, -25)
+
+[node name="Body_tatoo" type="Sprite2D" parent="BOXER/BODY/Body_spr (*SH)"]
+position = Vector2(0, -25)
+texture = ExtResource("2_rbvfj")
+
+[node name="Pants_overlay" type="Sprite2D" parent="BOXER/BODY/Body_spr (*SH)"]
+position = Vector2(0, 6.5)
+texture = ExtResource("9_2tijo")
+
+[node name="HEAD" type="Node2D" parent="BOXER/BODY"]
+position = Vector2(25, -144)
+
+[node name="Head_spr" type="Sprite2D" parent="BOXER/BODY/HEAD"]
+position = Vector2(1, 6)
+scale = Vector2(1.99999, 1.99999)
+texture = ExtResource("8_wemu7")
+offset = Vector2(9, -8.5)
+
+[node name="Cross" parent="BOXER/BODY/HEAD" instance=ExtResource("17_halof")]
+z_index = 4000
+
+[node name="Area_HEAD" type="Area2D" parent="BOXER/BODY/HEAD" node_paths=PackedStringArray("Boxer_link")]
+visible = false
+position = Vector2(-38, 299)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("17_2tijo")
+Boxer_link = NodePath("../../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/HEAD/Area_HEAD"]
+visible = false
+z_index = 4000
+z_as_relative = false
+position = Vector2(40, -319)
+shape = SubResource("CircleShape2D_fxrt8")
+debug_color = Color(0.792955, 0.422309, 0.165857, 0.42)
+
+[node name="Area_HEAD2" type="Node2D" parent="BOXER/BODY/HEAD" node_paths=PackedStringArray("Boxer_link")]
+position = Vector2(17, -3)
+script = ExtResource("22_7rm0f")
+Boxer_link = NodePath("../../../..")
+sensor_Radius = 32.0
+Base_Color = Color(0.81487, 0.56872, 0.0978386, 1)
+recharge_delay_MAX = -1
+self_type = 3
+
+[node name="Area2D" type="Area2D" parent="BOXER/BODY/HEAD/Area_HEAD2"]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/HEAD/Area_HEAD2/Area2D"]
+visible = false
+shape = SubResource("CircleShape2D_faljd")
+debug_color = Color(0.647059, 0.815686, 0.054902, 0.419608)
+
+[node name="R_ARM" type="Node2D" parent="BOXER/BODY"]
+position = Vector2(-10, -102)
+
+[node name="R_shoulder_sprite2d (*SH)" type="Sprite2D" parent="BOXER/BODY/R_ARM"]
+material = SubResource("ShaderMaterial_pn8j8")
+position = Vector2(0, 5)
+rotation = -1.5708
+scale = Vector2(1.99978, 1.99978)
+texture = ExtResource("15_fxrt8")
+offset = Vector2(7.62939e-06, 20.5022)
+
+[node name="R_shoulder_tatoo" type="Sprite2D" parent="BOXER/BODY/R_ARM/R_shoulder_sprite2d (*SH)"]
+position = Vector2(-6.10352e-05, 20.5023)
+texture = ExtResource("15_fxrt8")
+
+[node name="Cross" parent="BOXER/BODY/R_ARM" instance=ExtResource("17_halof")]
+z_index = 3900
+
+[node name="R_FOREARM" type="Node2D" parent="BOXER/BODY/R_ARM"]
+position = Vector2(94, 0)
+
+[node name="R_forearm_sprite2d (*SH)" type="Sprite2D" parent="BOXER/BODY/R_ARM/R_FOREARM"]
+material = SubResource("ShaderMaterial_fxrt8")
+position = Vector2(1.43051e-06, 2.38419e-06)
+scale = Vector2(1.99968, 1.99968)
+texture = ExtResource("16_2tijo")
+offset = Vector2(26.038, -2)
+
+[node name="R_forearm_tatoo" type="Sprite2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)"]
+position = Vector2(26, -2)
+texture = ExtResource("16_2tijo")
+
+[node name="R_Gloves_overlay" type="Sprite2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)"]
+position = Vector2(45.5073, -2.00048)
+texture = ExtResource("12_nkfg6")
+
+[node name="Marker_Tip" type="Marker2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)"]
+position = Vector2(53, 0)
+
+[node name="Area_R_ARM" type="Area2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)" node_paths=PackedStringArray("Boxer_link")]
+visible = false
+position = Vector2(53.0085, 0.000167847)
+scale = Vector2(0.50008, 0.50008)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("17_2tijo")
+Boxer_link = NodePath("../../../../../..")
+is_arm = true
+arm_type = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)/Area_R_ARM"]
+visible = false
+z_index = 4000
+z_as_relative = false
+shape = SubResource("CircleShape2D_2tijo")
+debug_color = Color(0.94, 0.0846, 0.25568, 0.309804)
+
+[node name="Cross" parent="BOXER/BODY/R_ARM/R_FOREARM" instance=ExtResource("17_halof")]
+z_index = 3900
+
+[node name="R_FIST" type="Node2D" parent="BOXER/BODY/R_ARM/R_FOREARM"]
+position = Vector2(106, 0.999992)
+
+[node name="Area_R_ARM" type="Node2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_FIST" node_paths=PackedStringArray("Boxer_link")]
+script = ExtResource("22_7rm0f")
+Boxer_link = NodePath("../../../../../..")
+recharge_delay_MAX = -1
+self_type = 2
+
+[node name="Area2D" type="Area2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_FIST/Area_R_ARM"]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/R_ARM/R_FOREARM/R_FIST/Area_R_ARM/Area2D"]
+visible = false
+shape = SubResource("CircleShape2D_dojkd")
+debug_color = Color(1, 0.0784314, 0, 0.419608)
+
+[node name="Cross" parent="BOXER/BODY" instance=ExtResource("17_halof")]
+position = Vector2(-13, 155)
+
+[node name="Area_BLOCK" type="Area2D" parent="BOXER/BODY" node_paths=PackedStringArray("Boxer_link")]
+visible = false
+position = Vector2(-13, 155)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("17_2tijo")
+Boxer_link = NodePath("../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/Area_BLOCK"]
+visible = false
+z_index = 4000
+z_as_relative = false
+position = Vector2(37.5, -307)
+shape = SubResource("RectangleShape2D_fxrt8")
+debug_color = Color(0.81, 0.2025, 0.81, 0.686275)
+
+[node name="Area_BLOCK2" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("Boxer_link")]
+position = Vector2(9, -85)
+script = ExtResource("22_7rm0f")
+Boxer_link = NodePath("../../..")
+sensor_Radius = 70.0
+Base_Color = Color(0.714078, 0.345851, 0.892164, 1)
+recharge_delay_MAX = 12
+self_type = 5
+
+[node name="Area2D" type="Area2D" parent="BOXER/BODY/Area_BLOCK2"]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/Area_BLOCK2/Area2D"]
+visible = false
+shape = SubResource("CircleShape2D_i12t8")
+debug_color = Color(1.82897e-06, 0.461771, 0.645266, 0.419608)
+
+[node name="Area_BODY" type="Area2D" parent="BOXER/BODY" node_paths=PackedStringArray("Boxer_link")]
+visible = false
+position = Vector2(-13, 155)
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("17_2tijo")
+Boxer_link = NodePath("../../..")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/Area_BODY"]
+visible = false
+z_index = 4000
+z_as_relative = false
+position = Vector2(15, -221)
+shape = SubResource("RectangleShape2D_2tijo")
+debug_color = Color(0.792955, 0.422309, 0.165857, 0.42)
+
+[node name="Area_BODY2" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("Boxer_link")]
+position = Vector2(9, -85)
+script = ExtResource("22_7rm0f")
+Boxer_link = NodePath("../../..")
+sensor_Radius = 32.0
+Base_Color = Color(0.81487, 0.56872, 0.0978386, 1)
+self_type = 4
+
+[node name="Area2D" type="Area2D" parent="BOXER/BODY/Area_BODY2"]
+visible = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BOXER/BODY/Area_BODY2/Area2D"]
+visible = false
+shape = SubResource("CircleShape2D_7rm0f")
+debug_color = Color(0.647059, 0.815686, 0.054902, 0.419608)
+
+[node name="Marker_Body_bottom" type="Marker2D" parent="BOXER/BODY"]
+position = Vector2(-13, 251)
+scale = Vector2(1.99968, 1.99968)
+gizmo_extents = 39.0
+
+[node name="Marker_Head_top" type="Marker2D" parent="BOXER/BODY"]
+position = Vector2(-13, -285)
+scale = Vector2(1.99968, 1.99968)
+gizmo_extents = 39.0
+
+[node name="L_Arm_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("Forearm_node", "Fist_node", "body_node")]
+position = Vector2(266, -92)
+script = ExtResource("12_faljd")
+Forearm_node = NodePath("../L_ARM/L_FOREARM")
+Fist_node = NodePath("../L_ARM/L_FOREARM/L_FIST")
+body_node = NodePath("../L_ARM")
+
+[node name="R_Arm_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("Forearm_node", "Fist_node", "body_node")]
+position = Vector2(253, -102)
+script = ExtResource("12_faljd")
+Forearm_node = NodePath("../R_ARM/R_FOREARM")
+Fist_node = NodePath("../R_ARM/R_FOREARM/R_FIST")
+body_node = NodePath("../R_ARM")
+
+[node name="Head_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("body_node")]
+position = Vector2(111, -144)
+script = ExtResource("22_e3u33")
+Marker_Radius = 90.0
+body_node = NodePath("../HEAD")
+
+[node name="L_Leg_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("body_node")]
+position = Vector2(139, 44)
+script = ExtResource("22_e3u33")
+Marker_Radius = 90.0
+body_node = NodePath("../L_LEG")
+
+[node name="R_Leg_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("body_node")]
+position = Vector2(109, 44)
+script = ExtResource("22_e3u33")
+Marker_Radius = 90.0
+body_node = NodePath("../R_LEG")
+
+[node name="Body_Marker" type="Node2D" parent="BOXER" node_paths=PackedStringArray("body_node")]
+position = Vector2(115, -155)
+script = ExtResource("22_e3u33")
+body_node = NodePath("../BODY")
+
+[node name="Boxer_Marker" type="Node2D" parent="." node_paths=PackedStringArray("body_node")]
+position = Vector2(120, 0)
+script = ExtResource("22_e3u33")
+body_node = NodePath("../BOXER")
+
+[node name="Drag_Left_ARM" type="Panel" parent="." node_paths=PackedStringArray("shoulder", "forearm", "fist", "body_node", "parent_link")]
+z_index = 4040
+z_as_relative = false
+custom_minimum_size = Vector2(40, 40)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 147.0
+offset_top = -266.0
+offset_right = 187.0
+offset_bottom = -226.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(20, 20)
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = ExtResource("22_fxrt8")
+script = ExtResource("24_pn8j8")
+shoulder = NodePath("../BOXER/BODY/L_ARM")
+forearm = NodePath("../BOXER/BODY/L_ARM/L_FOREARM")
+fist = NodePath("../BOXER/BODY/L_ARM/L_FOREARM/L_forearm_sprite2d (*SH)/Marker_Tip")
+prefix_str = "LA"
+body_node = NodePath("../BOXER/BODY/L_ARM")
+parent_link = NodePath("..")
+MIN_radius = 45.0
+MAX_radius = 220.0
+
+[node name="Label" type="Label" parent="Drag_Left_ARM"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("25_e3u33")
+text = "LA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_Right_ARM" type="Panel" parent="." node_paths=PackedStringArray("shoulder", "forearm", "fist", "body_node", "parent_link")]
+z_index = 4041
+z_as_relative = false
+custom_minimum_size = Vector2(40, 40)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 121.0
+offset_top = -239.0
+offset_right = 161.0
+offset_bottom = -199.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(20, 20)
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = ExtResource("25_2tijo")
+script = ExtResource("24_pn8j8")
+shoulder = NodePath("../BOXER/BODY/R_ARM")
+forearm = NodePath("../BOXER/BODY/R_ARM/R_FOREARM")
+fist = NodePath("../BOXER/BODY/R_ARM/R_FOREARM/R_forearm_sprite2d (*SH)/Marker_Tip")
+debug_info = false
+prefix_str = "RA"
+body_node = NodePath("../BOXER/BODY/R_ARM")
+parent_link = NodePath("..")
+MIN_radius = 45.0
+MAX_radius = 220.0
+
+[node name="Label" type="Label" parent="Drag_Right_ARM"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("25_e3u33")
+text = "RA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_HEAD" type="Panel" parent="." node_paths=PackedStringArray("body_node", "parent_link")]
+process_mode = 3
+z_index = 4000
+z_as_relative = false
+custom_minimum_size = Vector2(40, 40)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 219.0
+offset_top = -337.0
+offset_right = 259.0
+offset_bottom = -297.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(20, 20)
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = ExtResource("26_e3u33")
+script = ExtResource("27_fxrt8")
+debug_info = false
+debug_draw = false
+prefix_str = "H"
+body_node = NodePath("../BOXER/BODY/HEAD")
+parent_link = NodePath("..")
+MIN_angle = -90.0
+MAX_angle = 90.0
+
+[node name="Label" type="Label" parent="Drag_HEAD"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("25_e3u33")
+text = "H"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_Left_LEG" type="Panel" parent="." node_paths=PackedStringArray("body_node", "parent_link")]
+process_mode = 3
+z_index = 4000
+z_as_relative = false
+custom_minimum_size = Vector2(40, 40)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 20.0
+offset_top = 33.0
+offset_right = 60.0
+offset_bottom = 73.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(20, 20)
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_halof")
+script = ExtResource("27_fxrt8")
+debug_info = false
+debug_draw = false
+prefix_str = "LL"
+body_node = NodePath("../BOXER/BODY/L_LEG/L_Leg_spr (*SH)")
+parent_link = NodePath("..")
+MIN_angle = -50.0
+MAX_angle = 50.0
+
+[node name="Label" type="Label" parent="Drag_Left_LEG"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("25_e3u33")
+text = "LL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_Right_LEG" type="Panel" parent="." node_paths=PackedStringArray("body_node", "parent_link")]
+process_mode = 3
+z_index = 4000
+z_as_relative = false
+custom_minimum_size = Vector2(40, 40)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -112.0
+offset_top = 33.0
+offset_right = -72.0
+offset_bottom = 73.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(20, 20)
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_halof")
+script = ExtResource("27_fxrt8")
+debug_info = false
+debug_draw = false
+prefix_str = "RL"
+body_node = NodePath("../BOXER/BODY/R_LEG/R_Leg_spr (*SH)")
+parent_link = NodePath("..")
+base_angle = 11.0
+MIN_angle = -50.0
+MAX_angle = 25.0
+
+[node name="Label" type="Label" parent="Drag_Right_LEG"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("25_e3u33")
+text = "RL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_BODY" type="Panel" parent="." node_paths=PackedStringArray("linked_drags", "body_node", "parent_link")]
+z_index = 4042
+z_as_relative = false
+custom_minimum_size = Vector2(40, 40)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 246.0
+offset_top = -166.0
+offset_right = 286.0
+offset_bottom = -126.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(20, 20)
+mouse_default_cursor_shape = 13
+theme_override_styles/panel = ExtResource("28_faljd")
+script = ExtResource("28_2tijo")
+linked_drags = [NodePath("../Drag_HEAD"), NodePath("../Drag_Left_ARM"), NodePath("../Drag_Right_ARM"), NodePath("../Drag_Left_LEG"), NodePath("../Drag_Right_LEG")]
+debug_info = false
+debug_draw = false
+prefix_str = "B"
+is_root_Marker = true
+body_node = NodePath("../BOXER")
+parent_link = NodePath("..")
+
+[node name="Label" type="Label" parent="Drag_BODY"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("25_e3u33")
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1

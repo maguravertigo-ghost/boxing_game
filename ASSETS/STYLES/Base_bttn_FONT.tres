@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" load_steps=2 format=3 uid="uid://b7q8o76xhan6l"]
+
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="1_p52ti"]
+
+[resource]
+base_font = ExtResource("1_p52ti")
+variation_embolden = 0.3
+spacing_glyph = 1
+spacing_top = 1

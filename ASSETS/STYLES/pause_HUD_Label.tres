@@ -1,0 +1,9 @@
+[gd_resource type="FontVariation" load_steps=2 format=3 uid="uid://tuo8n5khk1bm"]
+
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="1_djuj8"]
+
+[resource]
+base_font = ExtResource("1_djuj8")
+variation_embolden = 0.5
+spacing_glyph = 1
+spacing_top = 1

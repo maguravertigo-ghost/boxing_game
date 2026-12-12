@@ -1,0 +1,199 @@
+[gd_scene load_steps=10 format=3 uid="uid://dq2d5jt4ly3ev"]
+
+[ext_resource type="Script" uid="uid://cuyav4aw5fkdj" path="res://SCRIPTS/GAMEPLAY/referee.gd" id="1_8xqf2"]
+[ext_resource type="Texture2D" uid="uid://dblceujx73ekm" path="res://ASSETS/GRAPHICS/STAGE/Stage_lights.png" id="1_ef5yb"]
+[ext_resource type="Texture2D" uid="uid://ba3v6mmpy5g5n" path="res://ASSETS/GRAPHICS/REFEREE/referee_0.png" id="2_wxf42"]
+[ext_resource type="Texture2D" uid="uid://dxxabaowctxya" path="res://ASSETS/GRAPHICS/REFEREE/referee_2.png" id="3_8xqf2"]
+[ext_resource type="Texture2D" uid="uid://upb2ouc3hdjv" path="res://ASSETS/GRAPHICS/HUD/LOGO/tap_logo.png" id="4_ntiad"]
+[ext_resource type="StyleBox" uid="uid://dw04jsu3vtdmm" path="res://ASSETS/STYLES/panel_shadow.tres" id="5_wxf42"]
+
+[sub_resource type="SystemFont" id="SystemFont_q4idy"]
+font_names = PackedStringArray("Impact")
+subpixel_positioning = 0
+
+[sub_resource type="FontVariation" id="FontVariation_plrgx"]
+base_font = SubResource("SystemFont_q4idy")
+variation_embolden = 0.3
+spacing_glyph = 7
+spacing_top = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8xqf2"]
+bg_color = Color(0, 0, 0, 1)
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[node name="REFEREE" type="Control" node_paths=PackedStringArray("Counter_label", "Tap_logo", "Referee_count_anim", "Referee_done_anim", "Progress_BAR", "Progress_Body")]
+z_index = 3500
+z_as_relative = false
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_8xqf2")
+Counter_label = NodePath("Counter_label")
+Tap_logo = NodePath("Tap_logo")
+Referee_count_anim = NodePath("Referee_count_anim")
+Referee_done_anim = NodePath("Referee_done_anim")
+Progress_BAR = NodePath("Progress_BAR")
+Progress_Body = NodePath("Progress_BAR/Progress_Body")
+
+[node name="BG" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0470588, 0.0588235, 0.0705882, 0.12549)
+
+[node name="Stage_Lights" type="TextureRect" parent="."]
+modulate = Color(1, 1, 1, 0.129412)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_ef5yb")
+expand_mode = 2
+stretch_mode = 5
+
+[node name="Referee_count_anim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.321
+anchor_top = 0.176
+anchor_right = 0.907
+anchor_bottom = 1.0
+offset_left = 0.207977
+offset_top = -0.0480118
+offset_right = 0.135986
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_wxf42")
+stretch_mode = 4
+
+[node name="Referee_done_anim" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.166
+anchor_top = 0.106
+anchor_right = 0.777
+anchor_bottom = 1.0
+offset_left = -0.23201
+offset_top = 0.311996
+offset_right = -0.104004
+mouse_filter = 2
+texture = ExtResource("3_8xqf2")
+stretch_mode = 4
+
+[node name="Counter_label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.098
+anchor_top = 0.128
+anchor_right = 0.274
+anchor_bottom = 0.469
+offset_left = 0.103989
+offset_top = 0.0559998
+offset_right = 0.351959
+offset_bottom = -6.91205
+theme_override_colors/font_color = Color(0.992157, 0.729412, 0.192157, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = SubResource("FontVariation_plrgx")
+theme_override_font_sizes/font_size = 180
+text = "10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tap_logo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.108
+anchor_top = 0.599
+anchor_right = 0.273
+anchor_bottom = 0.716
+offset_left = -0.416
+offset_top = -0.152069
+offset_right = -0.496002
+offset_bottom = 0.0319519
+mouse_filter = 2
+texture = ExtResource("4_ntiad")
+
+[node name="Progress_BAR" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.153
+anchor_top = 0.827
+anchor_right = 0.847
+anchor_bottom = 0.909
+offset_left = -0.256027
+offset_top = 0.104004
+offset_right = 0.25592
+offset_bottom = -0.0320435
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Shadow" type="Panel" parent="Progress_BAR"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("5_wxf42")
+
+[node name="Back_BG" type="ColorRect" parent="Progress_BAR"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.005
+anchor_top = 0.075
+anchor_right = 0.995
+anchor_bottom = 0.925
+offset_top = 0.0249953
+offset_bottom = -0.0250587
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Progress_Body" type="ColorRect" parent="Progress_BAR"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.009
+anchor_top = 0.132
+anchor_right = 0.991
+anchor_bottom = 0.868
+offset_left = -0.2
+offset_top = 0.00399208
+offset_right = 0.200012
+offset_bottom = -0.00405502
+mouse_filter = 2
+color = Color(1, 0, 0, 1)
+
+[node name="Contour" type="Panel" parent="Progress_BAR"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_8xqf2")

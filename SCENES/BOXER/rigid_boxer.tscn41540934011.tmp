@@ -1,0 +1,590 @@
+[gd_scene load_steps=45 format=3 uid="uid://d1m3jfajnhgd3"]
+
+[ext_resource type="Script" uid="uid://cufewb8h2mba6" path="res://SCRIPTS/BOXER/rigid_boxer.gd" id="1_0drb5"]
+[ext_resource type="Script" uid="uid://hekia8ce47qf" path="res://SCRIPTS/BOXER/body_solver.gd" id="2_6l0a4"]
+[ext_resource type="Texture2D" uid="uid://bjffrjsyljxd4" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Body.png" id="2_rbvfj"]
+[ext_resource type="Script" uid="uid://flmk1krkhoyj" path="res://SCRIPTS/BOXER/physics_solver.gd" id="2_wemu7"]
+[ext_resource type="Script" uid="uid://d2sh2m40ldwxc" path="res://SCRIPTS/BOXER/two_bones_ik.gd" id="3_jl5wx"]
+[ext_resource type="Script" uid="uid://bny2mmqcamj6u" path="res://SCRIPTS/BOXER/skin_colorizer.gd" id="3_nkfg6"]
+[ext_resource type="Script" uid="uid://7774x13vge25" path="res://SCRIPTS/BOXER/gloves_colorizer.gd" id="4_8op53"]
+[ext_resource type="Shader" uid="uid://ckw5wls71lab8" path="res://ASSETS/SHADERS/colorizer.gdshader" id="4_ecpk7"]
+[ext_resource type="Texture2D" uid="uid://ccifryad23l0y" path="res://ASSETS/GRAPHICS/PANTS/21 (3).png" id="5_11ag8"]
+[ext_resource type="Script" uid="uid://cinky1h2d0d63" path="res://SCRIPTS/BOXER/pants_colorizer.gd" id="5_q7oh3"]
+[ext_resource type="Script" uid="uid://cyhuqem3314qv" path="res://SCRIPTS/BOXER/shoes_colorizer.gd" id="6_halof"]
+[ext_resource type="Script" uid="uid://213ruiapla5m" path="res://SCRIPTS/BOXER/head_solver.gd" id="8_vbe1v"]
+[ext_resource type="Texture2D" uid="uid://lsub5hghxbx0" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Head.png" id="8_wemu7"]
+[ext_resource type="Texture2D" uid="uid://c81it60gny083" path="res://ASSETS/GRAPHICS/GLOVES/57 (2).png" id="9_ecpk7"]
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="11_guxu5"]
+[ext_resource type="Texture2D" uid="uid://kx7f0iekseew" path="res://ASSETS/GRAPHICS/GLOVES/14 (4).png" id="12_nkfg6"]
+[ext_resource type="StyleBox" uid="uid://fchykxiaf1po" path="res://ASSETS/STYLES/drag_panel.tres" id="12_vbe1v"]
+[ext_resource type="Texture2D" uid="uid://bh5012oxhhuj6" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_shoulder.png" id="12_vf888"]
+[ext_resource type="Texture2D" uid="uid://6lnb3yo6hjsg" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_forearm.png" id="13_pn8j8"]
+[ext_resource type="Texture2D" uid="uid://b7j56y5a7gvm7" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_shoulder.png" id="15_fxrt8"]
+[ext_resource type="Texture2D" uid="uid://c72bm0dctdqtc" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_forearm.png" id="16_2tijo"]
+[ext_resource type="Texture2D" uid="uid://c1y3ircxugq7r" path="res://ASSETS/GRAPHICS/SHOES/38 (2).png" id="16_8op53"]
+[ext_resource type="Texture2D" uid="uid://3fybgggjvphq" path="res://ASSETS/GRAPHICS/SHOES/115.png" id="18_q7oh3"]
+[ext_resource type="Texture2D" uid="uid://d2spw4bp7y2jn" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_Leg.png" id="20_e3u33"]
+[ext_resource type="Texture2D" uid="uid://dkk57kqlinmna" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_Leg.png" id="22_faljd"]
+[ext_resource type="Script" uid="uid://c677h65rkhkhy" path="res://SCRIPTS/DEBUG/drag_arm.gd" id="24_pn8j8"]
+[ext_resource type="Script" uid="uid://cmxo1vk0rm36o" path="res://SCRIPTS/DEBUG/drag_head.gd" id="27_fxrt8"]
+[ext_resource type="Script" uid="uid://itbhr4s3enm7" path="res://SCRIPTS/DEBUG/drag_body.gd" id="28_2tijo"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nkfg6"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_halof"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vf888"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_e12ke"]
+friction = 0.0
+rough = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_elw31"]
+radius = 23.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pn8j8"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fxrt8"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_vbe1v"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_vbe1v"]
+resource_local_to_scene = true
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.653846, 0.711538)
+colors = PackedColorArray(0.231373, 0.756863, 1, 0.454902, 0.231373, 0.756863, 1, 0.454902, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_6l0a4"]
+gradient = SubResource("Gradient_vbe1v")
+width = 240
+height = 240
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2tijo"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_e3u33"]
+resource_local_to_scene = true
+shader = ExtResource("4_ecpk7")
+shader_parameter/base_color_0 = Color(1, 0, 0, 1)
+shader_parameter/base_color_1 = Color(0, 1, 0, 1)
+shader_parameter/base_color_2 = Color(0, 0, 1, 1)
+shader_parameter/new_color_0 = Color(0, 0, 1, 1)
+shader_parameter/new_color_1 = Color(0, 1, 0, 1)
+shader_parameter/new_color_2 = Color(1, 0, 0, 1)
+shader_parameter/colors_count = 3
+shader_parameter/tolerance = 0.01
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vbe1v"]
+resource_local_to_scene = true
+bg_color = Color(0.388235, 0.72549, 0.239216, 0.392157)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.47451, 0.211765, 0.0392157, 0.196078)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="FontVariation" id="FontVariation_wemu7"]
+base_font = ExtResource("11_guxu5")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6l0a4"]
+resource_local_to_scene = true
+bg_color = Color(0.443137, 0.486275, 0.823529, 0.392157)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.47451, 0.211765, 0.0392157, 0.196078)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wemu7"]
+resource_local_to_scene = true
+bg_color = Color(1, 1, 0.854902, 0.27451)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.47451, 0.211765, 0.0392157, 0.156863)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Rigid_Boxer" type="Node2D" node_paths=PackedStringArray("target_L_ARM", "target_R_ARM", "target_Head", "target_Body", "HEAD", "BODY", "L_ARM", "R_ARM", "Skin_Colorizer", "Gloves_Colorizer", "Pants_Colorizer", "Shoes_Colorizer", "PHYSICS")]
+texture_filter = 1
+script = ExtResource("1_0drb5")
+target_L_ARM = NodePath("BODY/Target_L_ARM")
+target_R_ARM = NodePath("BODY/Target_R_ARM")
+target_Head = NodePath("BODY/Target_Head")
+target_Body = NodePath("Target_Body")
+HEAD = NodePath("BODY/HEAD")
+BODY = NodePath("BODY")
+L_ARM = NodePath("BODY/Left_ARM")
+R_ARM = NodePath("BODY/Right_ARM")
+Skin_Colorizer = NodePath("SKIN_COLORIZER")
+Gloves_Colorizer = NodePath("GLOVES_COLORIZER")
+Pants_Colorizer = NodePath("PANTS_COLORIZER")
+Shoes_Colorizer = NodePath("SHOES_COLORIZER")
+PHYSICS = NodePath("PHYSICS")
+
+[node name="PHYSICS" type="Node" parent="." node_paths=PackedStringArray("Boxer_link")]
+script = ExtResource("2_wemu7")
+Boxer_link = NodePath("..")
+
+[node name="SKIN_COLORIZER" type="Node" parent="." node_paths=PackedStringArray("skin_textures")]
+script = ExtResource("3_nkfg6")
+skin_textures = [NodePath("../BODY/Body_spr"), NodePath("../BODY/Left_ARM/L_shoulder_sprite2d"), NodePath("../BODY/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d"), NodePath("../BODY/Right_ARM/R_shoulder_sprite2d"), NodePath("../BODY/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d"), NodePath("../BODY/L_Leg_spr"), NodePath("../BODY/R_Leg_spr"), NodePath("../BODY/HEAD/Head_spr")]
+base_color_0 = Color(0.592157, 0.337255, 0.309804, 1)
+base_color_1 = Color(0.423529, 0.227451, 0.145098, 1)
+base_color_2 = Color(0.305882, 0.129412, 0.141176, 1)
+new_color_1 = Color(0.764706, 0.4, 0.270588, 1)
+new_color_2 = Color(0.423529, 0.227451, 0.145098, 1)
+
+[node name="GLOVES_COLORIZER" type="Node" parent="."]
+script = ExtResource("4_8op53")
+
+[node name="PANTS_COLORIZER" type="Node" parent="."]
+script = ExtResource("5_q7oh3")
+
+[node name="SHOES_COLORIZER" type="Node" parent="."]
+script = ExtResource("6_halof")
+
+[node name="BODY" type="Node2D" parent="." node_paths=PackedStringArray("target", "body_link")]
+script = ExtResource("2_6l0a4")
+target = NodePath("../Target_Body")
+body_link = NodePath(".")
+
+[node name="Body_spr" type="Sprite2D" parent="BODY"]
+z_index = 1200
+z_as_relative = false
+material = SubResource("ShaderMaterial_nkfg6")
+position = Vector2(13, -155)
+scale = Vector2(2, 2)
+texture = ExtResource("2_rbvfj")
+offset = Vector2(0, -25)
+
+[node name="Pants_overlay" type="Sprite2D" parent="BODY/Body_spr"]
+position = Vector2(0, 6.5)
+texture = ExtResource("5_11ag8")
+
+[node name="Left_ARM" type="Node2D" parent="BODY" node_paths=PackedStringArray("target", "shoulder_sprite", "forearm_node", "tip_marker")]
+z_index = 2990
+z_as_relative = false
+position = Vector2(39, -247)
+rotation = -1.5708
+script = ExtResource("3_jl5wx")
+target = NodePath("../Target_L_ARM")
+shoulder_sprite = NodePath("L_shoulder_sprite2d")
+forearm_node = NodePath("L_shoulder_sprite2d/Left_forearm")
+tip_marker = NodePath("L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d/Marker_Tip")
+
+[node name="L_shoulder_sprite2d" type="Sprite2D" parent="BODY/Left_ARM"]
+z_index = 950
+z_as_relative = false
+material = SubResource("ShaderMaterial_halof")
+position = Vector2(1.67802e-09, 7.62939e-06)
+scale = Vector2(1.99978, 1.99978)
+texture = ExtResource("12_vf888")
+offset = Vector2(7.62939e-06, 20.5022)
+
+[node name="Left_forearm" type="Node2D" parent="BODY/Left_ARM/L_shoulder_sprite2d"]
+position = Vector2(3.00033, 43.5048)
+scale = Vector2(0.500055, 0.500055)
+
+[node name="L_forearm_sprite2d" type="Sprite2D" parent="BODY/Left_ARM/L_shoulder_sprite2d/Left_forearm"]
+z_index = 955
+z_as_relative = false
+material = SubResource("ShaderMaterial_vf888")
+position = Vector2(1.52588e-05, 0)
+rotation = 1.5708
+scale = Vector2(1.99968, 1.99968)
+texture = ExtResource("13_pn8j8")
+offset = Vector2(26.0383, -1.92118)
+
+[node name="L_Gloves_overlay" type="Sprite2D" parent="BODY/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d"]
+position = Vector2(42.5068, -3.50071)
+texture = ExtResource("9_ecpk7")
+
+[node name="Marker_Tip" type="Marker2D" parent="BODY/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d"]
+position = Vector2(53.0084, 0)
+
+[node name="Fist" type="StaticBody2D" parent="BODY/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d"]
+visible = false
+z_index = 4000
+z_as_relative = false
+position = Vector2(53.0084, 0)
+rotation = -1.5708
+scale = Vector2(0.500079, 0.500079)
+collision_layer = 4096
+collision_mask = 272
+physics_material_override = SubResource("PhysicsMaterial_e12ke")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BODY/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d/Fist"]
+shape = SubResource("CircleShape2D_elw31")
+
+[node name="Target_L_ARM" type="Node2D" parent="BODY"]
+z_index = 4050
+z_as_relative = false
+position = Vector2(167, -246)
+
+[node name="Right_ARM" type="Node2D" parent="BODY" node_paths=PackedStringArray("target", "shoulder_sprite", "forearm_node", "tip_marker")]
+z_index = 3000
+z_as_relative = false
+position = Vector2(4, -257)
+rotation = -1.5708
+script = ExtResource("3_jl5wx")
+target = NodePath("../Target_R_ARM")
+shoulder_sprite = NodePath("R_shoulder_sprite2d")
+forearm_node = NodePath("R_shoulder_sprite2d/Right_forearm")
+tip_marker = NodePath("R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d/Marker_Tip")
+
+[node name="R_shoulder_sprite2d" type="Sprite2D" parent="BODY/Right_ARM"]
+z_index = 1300
+z_as_relative = false
+material = SubResource("ShaderMaterial_pn8j8")
+position = Vector2(1.67802e-09, 7.62939e-06)
+scale = Vector2(1.99978, 1.99978)
+texture = ExtResource("15_fxrt8")
+offset = Vector2(7.62939e-06, 20.5022)
+
+[node name="Right_forearm" type="Node2D" parent="BODY/Right_ARM/R_shoulder_sprite2d"]
+position = Vector2(3.00033, 43.5048)
+scale = Vector2(0.500055, 0.500055)
+
+[node name="R_forearm_sprite2d" type="Sprite2D" parent="BODY/Right_ARM/R_shoulder_sprite2d/Right_forearm"]
+z_index = 1310
+z_as_relative = false
+material = SubResource("ShaderMaterial_fxrt8")
+position = Vector2(1.52588e-05, 0)
+rotation = 1.5708
+scale = Vector2(1.99968, 1.99968)
+texture = ExtResource("16_2tijo")
+offset = Vector2(26.0383, -1.92118)
+
+[node name="R_Gloves_overlay" type="Sprite2D" parent="BODY/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d"]
+position = Vector2(45.5073, -2.00048)
+texture = ExtResource("12_nkfg6")
+
+[node name="Marker_Tip" type="Marker2D" parent="BODY/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d"]
+position = Vector2(53.0084, 0)
+
+[node name="Fist" type="StaticBody2D" parent="BODY/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d"]
+visible = false
+z_index = 4000
+z_as_relative = false
+position = Vector2(53.0084, 0)
+rotation = -1.5708
+scale = Vector2(0.500079, 0.500079)
+collision_layer = 4096
+collision_mask = 272
+physics_material_override = SubResource("PhysicsMaterial_e12ke")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BODY/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d/Fist"]
+shape = SubResource("CircleShape2D_elw31")
+
+[node name="Target_R_ARM" type="Node2D" parent="BODY"]
+z_index = 4050
+z_as_relative = false
+position = Vector2(141, -219)
+
+[node name="HEAD" type="Node2D" parent="BODY" node_paths=PackedStringArray("target")]
+position = Vector2(38, -299)
+script = ExtResource("8_vbe1v")
+target = NodePath("../Target_Head")
+
+[node name="Head_spr" type="Sprite2D" parent="BODY/HEAD"]
+z_index = 1250
+z_as_relative = false
+position = Vector2(1, 6)
+scale = Vector2(1.99999, 1.99999)
+texture = ExtResource("8_wemu7")
+offset = Vector2(9, -8.5)
+
+[node name="ColorRect" type="TextureRect" parent="BODY/HEAD"]
+material = SubResource("CanvasItemMaterial_vbe1v")
+custom_minimum_size = Vector2(120, 120)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = -60.0
+offset_right = 60.0
+offset_bottom = 60.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_6l0a4")
+
+[node name="Target_Head" type="Node2D" parent="BODY"]
+z_index = 4050
+z_as_relative = false
+position = Vector2(239, -317)
+
+[node name="L_Leg_spr" type="Sprite2D" parent="BODY"]
+z_index = 980
+z_as_relative = false
+material = SubResource("ShaderMaterial_2tijo")
+position = Vector2(55, -110)
+rotation = 0.10472
+scale = Vector2(2, 2)
+texture = ExtResource("20_e3u33")
+offset = Vector2(0, 27.9999)
+
+[node name="L_Shoes_overlay" type="Sprite2D" parent="BODY/L_Leg_spr"]
+position = Vector2(-0.398729, 39.2567)
+texture = ExtResource("16_8op53")
+
+[node name="R_Leg_spr" type="Sprite2D" parent="BODY"]
+z_index = 990
+z_as_relative = false
+material = SubResource("ShaderMaterial_e3u33")
+position = Vector2(-21, -111)
+rotation = 0.261799
+scale = Vector2(2, 2)
+texture = ExtResource("22_faljd")
+offset = Vector2(-4.5, 30.4999)
+
+[node name="R_Shoes_overlay" type="Sprite2D" parent="BODY/R_Leg_spr"]
+position = Vector2(-7.06859, 41.2345)
+texture = ExtResource("18_q7oh3")
+
+[node name="Target_Body" type="Node2D" parent="."]
+z_index = 4050
+z_as_relative = false
+position = Vector2(266, -146)
+
+[node name="Drag_Left_ARM" type="Panel" parent="." node_paths=PackedStringArray("target", "parent_link")]
+process_mode = 3
+z_index = 4040
+z_as_relative = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 147.0
+offset_top = -266.0
+offset_right = 187.0
+offset_bottom = -226.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_vbe1v")
+script = ExtResource("24_pn8j8")
+target = NodePath("../BODY/Target_L_ARM")
+parent_link = NodePath("..")
+
+[node name="Label" type="Label" parent="Drag_Left_ARM"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_wemu7")
+text = "LH"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_Right_ARM" type="Panel" parent="." node_paths=PackedStringArray("target", "parent_link")]
+process_mode = 3
+z_index = 4041
+z_as_relative = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 121.0
+offset_top = -239.0
+offset_right = 161.0
+offset_bottom = -199.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_6l0a4")
+script = ExtResource("24_pn8j8")
+target = NodePath("../BODY/Target_R_ARM")
+parent_link = NodePath("..")
+
+[node name="Label" type="Label" parent="Drag_Right_ARM"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_wemu7")
+text = "RH"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_HEAD" type="Panel" parent="." node_paths=PackedStringArray("target", "solver", "parent_link")]
+z_index = 4043
+z_as_relative = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 219.0
+offset_top = -337.0
+offset_right = 259.0
+offset_bottom = -297.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = ExtResource("12_vbe1v")
+script = ExtResource("27_fxrt8")
+target = NodePath("../BODY/Target_Head")
+solver = NodePath("../BODY/HEAD")
+parent_link = NodePath("..")
+min_angle = null
+max_angle = null
+
+[node name="Label" type="Label" parent="Drag_HEAD"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_wemu7")
+text = "H"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Drag_BODY" type="Panel" parent="." node_paths=PackedStringArray("linked_markers", "linked_drags", "target", "solver", "parent_link")]
+z_index = 4042
+z_as_relative = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 246.0
+offset_top = -166.0
+offset_right = 286.0
+offset_bottom = -126.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wemu7")
+script = ExtResource("28_2tijo")
+linked_markers = [NodePath("../BODY/Target_Head"), NodePath("../BODY/Target_L_ARM"), NodePath("../BODY/Target_R_ARM")]
+linked_drags = [NodePath("../Drag_HEAD"), NodePath("../Drag_Left_ARM"), NodePath("../Drag_Right_ARM")]
+target = NodePath("../Target_Body")
+solver = NodePath("../BODY")
+parent_link = NodePath("..")
+min_angle = null
+max_angle = 360.0
+
+[node name="Label" type="Label" parent="Drag_BODY"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_wemu7")
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1

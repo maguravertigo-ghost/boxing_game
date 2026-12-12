@@ -1,0 +1,106 @@
+нужно добавить боксёров - по принципу как тут:
+static var BOXERS_DATA: Dictionary = {
+	"Rikki_Couper": {
+		"path_name": "Rikki_Couper",
+		"name": "Rikki Couper",
+		"age": 18,
+		"stats": {
+			"health": 7,
+			"strength": 5,
+			"chin": 6,
+			"recovery": 8
+		},
+		"gloves_color": "cc2222",
+		"pants_color": "222244",
+		"shoes_color": "442211",
+		"laces_color": "ffffff"
+	},
+	"Hesus_Sanches": {
+		"path_name": "Hesus_Sanches",
+		"name": "Hesus Sanches",
+		"age": 18,
+		"stats": {
+			"health": 7,
+			"strength": 5,
+			"chin": 6,
+			"recovery": 8
+		},
+		"gloves_color": "cc2222",
+		"pants_color": "222244",
+		"shoes_color": "442211",
+		"laces_color": "ffffff"
+	},
+	# Можно добавить других боксёров
+}
+
+// вот список данных:
+Хесус Санчес / Hesus_Sanches / 25 / З:[4] С:[4] П:[4] В:[4]
+# unlocked: by default
+
+Франсуа Сандерс / Fransua_Sanders / 25 / З:[4] С:[4] П:[4] В:[4]
+# unlocked: by default
+
+Клаббер Пейн / Clubber_Payne / 25 / З:[4] С:[4] П:[4] В:[4]
+# unlocked: by default
+
+Марсель Леонет / Marsel_Leonet / 24 / З:[4] С:[4] П:[5] В:[4]
+# locked!: Unlock with 10 career points
+
+Хосе Рамос / Hose_Ramos / 24 / З:[5] С:[4] П:[4] В:[5]
+# locked!: Unlock with 12 career points
+
+Артур Доберштейн / Arthur_Dobershtain / 24 / З:[4] С:[5] П:[4] В:[6]
+# locked!: Unlock with 13 career points
+
+Карл Льюисон / Carl_Luison / 23 / З:[6] С:[5] П:[4] В:[5]
+# locked!: Unlock with 15 career points
+
+Миккель Нильсен / Mikkel_Nilsen / 22 / З:[4] С:[6] П:[4] В:[6]
+# locked!: Unlock with 25 career points
+
+Джозеф Котей / Joseph_Cotey / 22 / З:[6] С:[4] П:[6] В:[6]
+# locked!: Unlock with 25 career points
+
+Родди Сэвидж / Roddie_Savidge / 22 / З:[5] С:[7] П:[4] В:[4]
+# locked!: Unlock with 30 career points / Win title in novice mode
+
+Бенни ОКоннор / Bennie_O_Connor / 21 / З:[4] С:[6] П:[7] В:[6]
+# locked!: Unlock with 40 career points / Win title in novice mode
+
+Джерарж Стил / Jerard_Steel / 19 / З:[6] С:[8] П:[5] В:[6]
+# locked!: Unlock with 50 career points / Win title in pro mode
+
+Рэй Робертс мл. / Ray_Roberts_Jr / 19 / З:[7] С:[5] П:[7] В:[8]
+# locked!: Unlock with 55 career points / Win title in pro mode
+
+Тич Уайтон / Tich_Whiton / 21 / З:[6] С:[4] П:[5] В:[6]
+# locked!: Unique character - for challenge / All upgrades cost $20,000 from the beginning
+
+Фрэнки Херринг / Frankie_Herring / 20 / З:[5] С:[8] П:[5] В:[8]
+# locked!: Unlock with 45 career points / Win title in pro mode
+
+Чжан Цин / Chzhan_Zin / 20 / З:[7] С:[4] П:[6] В:[6]
+# locked!: Unlock with 40 career points / Win title in novice mode
+
+Иван Сенченко / Ivan_Senchenko / 18 / З:[6] С:[6] П:[7] В:[6]
+# locked!: Unlock with 60 career points / Win title in novice mode
+
+Акира Харада / Akira_Harada / 18 / З:[6] С:[6] П:[5] В:[7]
+# locked!: Unlock with 50 career points / Win title in novice mode
+
+Джеремейн Карло / Jeremein_Carlo / 20 / З:[6] С:[7] П:[5] В:[5]
+# locked!: Unlock with 40 career points / Win title in novice mode
+
+Энджел Сотто / Angel_Sotto / 19 / З:[7] С:[7] П:[5] В:[7]
+# locked!: Unlock with 55 career points / Win title in novice mode
+
+Эрни Янг / Ernie_Young / 25 / З:[6] С:[8] П:[5] В:[4]
+# locked!: Unlock with 45 career points / Win title in pro mode
+
+Рики Купер / Rikki_Couper / 18 / З:[7] С:[5] П:[6] В:[8]
+# locked!: Unlock with 40 career points / Win title in novice mode
+
+# hidden boxers~
+Павол Ковач / Pavol_Kovach / 21 / З:[4] С:[4] П:[4] В:[4]
+
+Рикардо Монсон / Ricardo_Monson / 23 / З:[4] С:[4] П:[4] В:[4]

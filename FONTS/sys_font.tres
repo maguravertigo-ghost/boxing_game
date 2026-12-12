@@ -1,0 +1,7 @@
+[gd_resource type="SystemFont" format=3 uid="uid://c6j2t1mptljvc"]
+
+[resource]
+font_names = PackedStringArray("Sans-Serif", "Verdana")
+font_weight = 600
+font_stretch = 200
+multichannel_signed_distance_field = true

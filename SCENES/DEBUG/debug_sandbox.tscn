@@ -1,0 +1,865 @@
+[gd_scene load_steps=27 format=3 uid="uid://chvfawi5x0ix3"]
+
+[ext_resource type="Script" uid="uid://djwum0ad01qjd" path="res://SCRIPTS/DEBUG/debug_sandbox.gd" id="1_m467e"]
+[ext_resource type="Texture2D" uid="uid://cwtvywr1sk38l" path="res://ASSETS/GRAPHICS/STAGE/Ring_clean.png" id="2_lwib0"]
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="6_3gfa6"]
+[ext_resource type="Script" uid="uid://b5vn1gjbu5qs8" path="res://SCRIPTS/DEBUG/fps_label.gd" id="7_6x0u6"]
+[ext_resource type="Script" uid="uid://c85ld2opsq1qh" path="res://SCRIPTS/DEBUG/mouse_event_catcher.gd" id="11_ulntk"]
+[ext_resource type="Script" uid="uid://b4uie81p3qkvj" path="res://SCRIPTS/GAMEPLAY/flags_ai.gd" id="12_wwomp"]
+[ext_resource type="Script" uid="uid://8m7u6rnhn6lu" path="res://SCRIPTS/DEBUG/debug_hud_ex.gd" id="17_xb460"]
+[ext_resource type="StyleBox" uid="uid://bejobfa6hn7op" path="res://ASSETS/STYLES/LA_paneltres.tres" id="18_ltepx"]
+[ext_resource type="Script" uid="uid://bcs63jqi2jcra" path="res://SCRIPTS/DEBUG/Panel_bttn.gd" id="19_au7x6"]
+[ext_resource type="FontVariation" uid="uid://b7q8o76xhan6l" path="res://ASSETS/STYLES/Base_bttn_FONT.tres" id="20_kcc5q"]
+[ext_resource type="StyleBox" uid="uid://b178odopbjr8t" path="res://ASSETS/STYLES/RA_panel.tres" id="21_ggu5h"]
+[ext_resource type="StyleBox" uid="uid://cf34ontycwh7l" path="res://ASSETS/STYLES/Limb_panel.tres" id="22_2f15t"]
+[ext_resource type="StyleBox" uid="uid://bixwib4sw0ms1" path="res://ASSETS/STYLES/Body_panel.tres" id="23_6ldfm"]
+[ext_resource type="Script" uid="uid://ckrj5sqw3s4gh" path="res://SCRIPTS/DEBUG/debug_slider.gd" id="24_kseg6"]
+[ext_resource type="PackedScene" uid="uid://cmfrllfugredd" path="res://SCENES/HUD/RING_EVENT/hp_bar.tscn" id="24_ltepx"]
+[ext_resource type="FontVariation" uid="uid://bpnvw7l64tv2h" path="res://ASSETS/STYLES/HUD_timer_font.tres" id="25_au7x6"]
+[ext_resource type="Script" uid="uid://bkoe71jtamyxq" path="res://SCRIPTS/GAMEPLAY/slow_motion.gd" id="26_2f15t"]
+[ext_resource type="Script" uid="uid://ckx5r6wb661jc" path="res://SCRIPTS/GAMEPLAY/particles_server.gd" id="27_6ldfm"]
+[ext_resource type="Texture2D" uid="uid://ex4c411hrv6r" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/sweat_n_blood.png" id="28_6ldfm"]
+[ext_resource type="Script" uid="uid://w4ai65irdev0" path="res://SCRIPTS/GAMEPLAY/flags_p1.gd" id="28_kseg6"]
+[ext_resource type="PackedScene" uid="uid://d1m3jfajnhgd3" path="res://SCENES/BOXER/rigid_boxer.tscn" id="29_skd14"]
+
+[sub_resource type="FontVariation" id="FontVariation_njcu8"]
+base_font = ExtResource("6_3gfa6")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kcc5q"]
+bg_color = Color(0.60944, 0, 0.0306041, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.846703, 0.835747, 0.965557, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ggu5h"]
+bg_color = Color(0.846703, 0.835747, 0.965557, 1)
+border_width_top = 1
+border_width_bottom = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skd14"]
+bg_color = Color(0, 0, 0, 0.784314)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.407056, 0.407056, 0.407056, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ltc6u"]
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+bg_color = Color(0.3382, 0.366763, 0.38, 0.454902)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="DebugSandbox" type="Control" node_paths=PackedStringArray("Boxer_LEFT_link", "Boxer_RIGHT_link")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_m467e")
+Boxer_LEFT_link = NodePath("Base_line/Boxer_LEFT")
+Boxer_RIGHT_link = NodePath("Base_line/Boxer_RIGHT")
+metadata/_edit_horizontal_guides_ = [507.0, 246.0]
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.138034, 0.138034, 0.138034, 1)
+
+[node name="Ring" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.418
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.135986
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_lwib0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FPS" type="Control" parent="."]
+process_mode = 3
+z_index = 4050
+layout_mode = 1
+anchor_top = 0.904
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.207947
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="FPS_Label" type="Label" parent="FPS"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.014
+anchor_top = 0.371
+anchor_right = 0.163
+anchor_bottom = 0.742
+offset_left = -0.128
+offset_top = -0.00200081
+offset_right = 0.223999
+offset_bottom = -0.00400162
+theme_override_colors/font_color = Color(0.141348, 0.376417, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_njcu8")
+theme_override_font_sizes/font_size = 16
+text = "FPS: 60.0"
+vertical_alignment = 1
+script = ExtResource("7_6x0u6")
+metadata/_edit_lock_ = true
+
+[node name="ColorRect2" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 507.0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(1, 0.133333, 0.054902, 0.364706)
+
+[node name="HUD" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 140.0
+grow_horizontal = 2
+theme_override_constants/margin_top = 12
+
+[node name="Top_group" type="HBoxContainer" parent="HUD/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="HP_BAR_left" parent="HUD/MarginContainer/Top_group" instance=ExtResource("24_ltepx")]
+custom_minimum_size = Vector2(300, 140)
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 0
+True_name = "Hesus Martines"
+
+[node name="Middle_Block" type="Control" parent="HUD/MarginContainer/Top_group"]
+custom_minimum_size = Vector2(500, 60)
+layout_mode = 2
+size_flags_horizontal = 6
+mouse_filter = 2
+
+[node name="Time_n_Round_Panel" type="Panel" parent="HUD/MarginContainer/Top_group/Middle_Block"]
+custom_minimum_size = Vector2(180, 66)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_right = 90.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_kcc5q")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/MarginContainer/Top_group/Middle_Block/Time_n_Round_Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Time_Left" type="Label" parent="HUD/MarginContainer/Top_group/Middle_Block/Time_n_Round_Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("25_au7x6")
+theme_override_font_sizes/font_size = 20
+text = "TIME: 60"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="HSeparator" type="HSeparator" parent="HUD/MarginContainer/Top_group/Middle_Block/Time_n_Round_Panel/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_ggu5h")
+
+[node name="Round_counter" type="Label" parent="HUD/MarginContainer/Top_group/Middle_Block/Time_n_Round_Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("25_au7x6")
+theme_override_font_sizes/font_size = 20
+text = "Round 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HP_BAR_right" parent="HUD/MarginContainer/Top_group" instance=ExtResource("24_ltepx")]
+custom_minimum_size = Vector2(300, 140)
+layout_mode = 2
+True_name = "Clubber Payne"
+name_align = 1
+
+[node name="SLOW_MOTION" type="Node" parent="."]
+script = ExtResource("26_2f15t")
+
+[node name="PARTICLES_SERVER" type="Node2D" parent="."]
+z_index = 2000
+z_as_relative = false
+script = ExtResource("27_6ldfm")
+particle_texture = ExtResource("28_6ldfm")
+
+[node name="Base_line" type="Control" parent="."]
+layout_mode = 1
+anchor_top = 0.782
+anchor_right = 1.0
+anchor_bottom = 0.782
+offset_top = 0.263947
+offset_bottom = 0.263947
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="FLAGS_P1" type="Node" parent="Base_line" node_paths=PackedStringArray("Boxer_link")]
+script = ExtResource("28_kseg6")
+Boxer_link = NodePath("../Boxer_LEFT")
+
+[node name="Boxer_LEFT" parent="Base_line" node_paths=PackedStringArray("Mouse_event_catcher", "HP_BAR", "Debug_Label", "FLAGS") instance=ExtResource("29_skd14")]
+position = Vector2(404, 6.10352e-05)
+Mouse_event_catcher = NodePath("../../Mouse_event_catcher")
+HP_BAR = NodePath("../../HUD/MarginContainer/Top_group/HP_BAR_left")
+Debug_Label = NodePath("../../Debug_Label")
+FLAGS = NodePath("../FLAGS_P1")
+
+[node name="FLAGS_AI" type="Node" parent="Base_line" node_paths=PackedStringArray("Boxer_link")]
+script = ExtResource("12_wwomp")
+Boxer_link = NodePath("../Boxer_RIGHT")
+
+[node name="Boxer_RIGHT" parent="Base_line" node_paths=PackedStringArray("Mouse_event_catcher", "HP_BAR", "FLAGS") instance=ExtResource("29_skd14")]
+position = Vector2(828, 0)
+scale = Vector2(-1, 1)
+Mouse_event_catcher = NodePath("../../Mouse_event_catcher")
+Boxer_name = "Bot"
+HP_BAR = NodePath("../../HUD/MarginContainer/Top_group/HP_BAR_right")
+Boxer_side = 1
+FLAGS = NodePath("../FLAGS_AI")
+z_index_base = 1005
+
+[node name="Debug_Label" type="Label" parent="."]
+custom_minimum_size = Vector2(500, 40)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -469.0
+offset_top = 526.0
+offset_right = 171.0
+offset_bottom = 633.0
+grow_horizontal = 2
+pivot_offset = Vector2(250, 20)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("25_au7x6")
+text = "debug data"
+vertical_alignment = 1
+
+[node name="Mouse_event_catcher" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("11_ulntk")
+
+[node name="Debug_HUD" type="Panel" parent="." node_paths=PackedStringArray("Boxer_link", "Output_Label", "LA_bttn", "RA_bttn", "H_bttn", "B_bttn", "LL_bttn", "RL_bttn", "RB_bttn", "Drag_visible", "Drag_draw", "Drag_info", "ALL_switch", "Copy_Marker_bttn", "Copy_ALL_bttn", "Reset_Marker_bttn", "Koeff_release_cross")]
+z_index = 3995
+z_as_relative = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.655
+anchor_top = 0.02
+anchor_right = 0.981
+anchor_bottom = 0.94
+offset_left = 0.439941
+offset_top = 0.039999
+offset_right = -0.112061
+offset_bottom = -0.120056
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_skd14")
+script = ExtResource("17_xb460")
+Boxer_link = NodePath("../Base_line/Boxer_LEFT")
+Output_Label = NodePath("MarginContainer/VBoxContainer/MarginContainer/Output_Label")
+LA_bttn = NodePath("MarginContainer/VBoxContainer/Markers_group/Control_bttn/LA_bttn")
+RA_bttn = NodePath("MarginContainer/VBoxContainer/Markers_group/Control_bttn2/RA_bttn")
+H_bttn = NodePath("MarginContainer/VBoxContainer/Markers_group/Control_bttn3/H_bttn")
+B_bttn = NodePath("MarginContainer/VBoxContainer/Markers_group/Control_bttn4/B_bttn")
+LL_bttn = NodePath("MarginContainer/VBoxContainer/Markers_group/Control_bttn5/LL_bttn")
+RL_bttn = NodePath("MarginContainer/VBoxContainer/Markers_group/Control_bttn6/RL_bttn")
+RB_bttn = NodePath("MarginContainer/VBoxContainer/Markers_group/Control_bttn7/RB_bttn")
+Drag_visible = NodePath("MarginContainer/VBoxContainer/Settings_group/Control/Drag_visible")
+Drag_draw = NodePath("MarginContainer/VBoxContainer/Settings_group/Control2/Drag_draw")
+Drag_info = NodePath("MarginContainer/VBoxContainer/Settings_group/Control3/Drag_info")
+ALL_switch = NodePath("MarginContainer/VBoxContainer/Settings_group/Control4/ALL_switch")
+Copy_Marker_bttn = NodePath("MarginContainer/VBoxContainer/Clipboard/Control/Copy_Marker_bttn")
+Copy_ALL_bttn = NodePath("MarginContainer/VBoxContainer/Clipboard/Control2/Copy_ALL_bttn")
+Reset_Marker_bttn = NodePath("MarginContainer/VBoxContainer/Clipboard/Control3/Reset_Marker_bttn")
+Koeff_release_cross = NodePath("MarginContainer/VBoxContainer/VBoxContainer/Koeff_release_cross")
+metadata/_edit_lock_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Debug_HUD"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Debug_HUD/MarginContainer"]
+layout_mode = 2
+
+[node name="Markers_group" type="HBoxContainer" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Control_bttn" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LA_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("18_ltepx")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "LA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control_bttn2" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RA_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn2"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("21_ggu5h")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn2"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "RA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control_bttn3" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="H_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn3"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("22_2f15t")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn3"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "H"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control_bttn4" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="B_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn4"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("23_6ldfm")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn4"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control_bttn5" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="LL_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn5"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("22_2f15t")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn5"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "LL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control_bttn6" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RL_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn6"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("22_2f15t")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn6"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "RL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control_bttn7" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RB_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn7"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("22_2f15t")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Markers_group/Control_bttn7"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "RB"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Settings_group" type="HBoxContainer" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="Control" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group"]
+custom_minimum_size = Vector2(80, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Drag_visible" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("21_ggu5h")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "visible"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control2" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group"]
+custom_minimum_size = Vector2(80, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Drag_draw" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("21_ggu5h")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "draw"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control3" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group"]
+custom_minimum_size = Vector2(80, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Drag_info" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("21_ggu5h")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "info"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control4" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group"]
+custom_minimum_size = Vector2(80, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ALL_switch" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("21_ggu5h")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Settings_group/Control4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "ALL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Clipboard" type="HBoxContainer" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Control" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard"]
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Copy_Marker_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("22_2f15t")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "copy"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control2" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard"]
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Copy_ALL_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard/Control2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("22_2f15t")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard/Control2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "copy ALL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control3" type="Control" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard"]
+custom_minimum_size = Vector2(100, 40)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Reset_Marker_bttn" type="Panel" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard/Control3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("22_2f15t")
+script = ExtResource("19_au7x6")
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/Clipboard/Control3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "reset"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Koeff_release_cross" type="HBoxContainer" parent="Debug_HUD/MarginContainer/VBoxContainer/VBoxContainer" node_paths=PackedStringArray("Slider_link", "Label_link")]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+script = ExtResource("24_kseg6")
+Slider_link = NodePath("HSlider")
+Label_link = NodePath("Label")
+
+[node name="HSlider" type="HSlider" parent="Debug_HUD/MarginContainer/VBoxContainer/VBoxContainer/Koeff_release_cross"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.001
+ticks_on_borders = true
+
+[node name="Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/VBoxContainer/Koeff_release_cross"]
+custom_minimum_size = Vector2(50, 24)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("20_kcc5q")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_ltc6u")
+text = "0.9999"
+vertical_alignment = 1
+
+[node name="HSeparator3" type="HSeparator" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Debug_HUD/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Output_Label" type="Label" parent="Debug_HUD/MarginContainer/VBoxContainer/MarginContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("20_kcc5q")
+text = "debug text"

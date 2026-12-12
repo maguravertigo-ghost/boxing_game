@@ -1,0 +1,208 @@
+[gd_scene load_steps=9 format=3 uid="uid://cmfrllfugredd"]
+
+[ext_resource type="Script" uid="uid://1rxdbc4golia" path="res://SCRIPTS/HUD/COMPONENTS/hp_bar.gd" id="1_0y20d"]
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="2_22oe0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xdlf7"]
+draw_center = false
+
+[sub_resource type="FontVariation" id="FontVariation_mt53f"]
+resource_local_to_scene = true
+base_font = ExtResource("2_22oe0")
+spacing_glyph = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mt53f"]
+bg_color = Color(0, 0, 0, 1)
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v3ic6"]
+draw_center = false
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_22oe0"]
+bg_color = Color(0.138034, 0.138034, 0.138034, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qrs6h"]
+bg_color = Color(0.138034, 0.138034, 0.138034, 1)
+
+[node name="HP_BAR" type="Panel" node_paths=PackedStringArray("Boxer_name", "Stun", "Black_BOX", "HP_progress_bar", "GHOST_progress_bar", "STUN_progress_bar", "Stamina_progress_bar", "Balance_progress_bar")]
+custom_minimum_size = Vector2(300, 120)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xdlf7")
+script = ExtResource("1_0y20d")
+Boxer_name = NodePath("VBoxContainer/Boxer_name")
+Stun = NodePath("VBoxContainer/HBoxContainer/Stun")
+Black_BOX = NodePath("VBoxContainer/Health/MarginContainer/Black_BOX")
+HP_progress_bar = NodePath("VBoxContainer/Health/MarginContainer/HP_progress_bar")
+GHOST_progress_bar = NodePath("VBoxContainer/Health/MarginContainer/GHOST_progress_bar")
+STUN_progress_bar = NodePath("VBoxContainer/HBoxContainer/Stun/MarginContainer/STUN_progress_bar")
+Stamina_progress_bar = NodePath("VBoxContainer/HBoxContainer/VBoxContainer/Stamina/MarginContainer/Stamina_progress_bar")
+Balance_progress_bar = NodePath("VBoxContainer/HBoxContainer/VBoxContainer/Balance/MarginContainer/Balance_progress_bar")
+Color_MIN = Color(0.60944, 0, 0.0306041, 1)
+Color_MAX = Color(0.268868, 0.637795, 0.0946855, 1)
+metadata/_edit_vertical_guides_ = [300.0]
+metadata/_edit_horizontal_guides_ = [10.0]
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Boxer_name" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 6
+theme_override_fonts/font = SubResource("FontVariation_mt53f")
+theme_override_font_sizes/font_size = 22
+text = "Fighter Name"
+
+[node name="Health" type="Panel" parent="VBoxContainer"]
+custom_minimum_size = Vector2(300, 40)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mt53f")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/Health"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Black_BOX" type="ColorRect" parent="VBoxContainer/Health/MarginContainer"]
+custom_minimum_size = Vector2(284, 0)
+layout_mode = 2
+color = Color(0, 0, 0, 1)
+
+[node name="GHOST_progress_bar" type="ColorRect" parent="VBoxContainer/Health/MarginContainer"]
+texture_filter = 1
+custom_minimum_size = Vector2(284, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+color = Color(0.815686, 0, 0.0941176, 1)
+
+[node name="HP_progress_bar" type="ColorRect" parent="VBoxContainer/Health/MarginContainer"]
+texture_filter = 1
+custom_minimum_size = Vector2(284, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="Stun" type="Panel" parent="VBoxContainer/HBoxContainer"]
+texture_filter = 1
+custom_minimum_size = Vector2(100, 50)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_v3ic6")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/Stun"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 9
+theme_override_constants/margin_top = 9
+theme_override_constants/margin_right = 9
+theme_override_constants/margin_bottom = 9
+
+[node name="STUN_progress_bar" type="ColorRect" parent="VBoxContainer/HBoxContainer/Stun/MarginContainer"]
+custom_minimum_size = Vector2(82, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+color = Color(0.913522, 0.697262, 0.032037, 1)
+
+[node name="VSeparator" type="VSeparator" parent="VBoxContainer/HBoxContainer"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Stamina" type="Panel" parent="VBoxContainer/HBoxContainer/VBoxContainer"]
+custom_minimum_size = Vector2(188, 12)
+layout_mode = 2
+size_flags_vertical = 2
+size_flags_stretch_ratio = 0.5
+theme_override_styles/panel = SubResource("StyleBoxFlat_22oe0")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/VBoxContainer/Stamina"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Stamina_progress_bar" type="ColorRect" parent="VBoxContainer/HBoxContainer/VBoxContainer/Stamina/MarginContainer"]
+custom_minimum_size = Vector2(188, 12)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.890196, 0.85098, 0.2, 1)
+
+[node name="Balance" type="Panel" parent="VBoxContainer/HBoxContainer/VBoxContainer"]
+custom_minimum_size = Vector2(188, 13)
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_qrs6h")
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer/VBoxContainer/Balance"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Balance_progress_bar" type="ColorRect" parent="VBoxContainer/HBoxContainer/VBoxContainer/Balance/MarginContainer"]
+custom_minimum_size = Vector2(188, 13)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.439216, 0.72549, 0.760784, 1)

@@ -1,0 +1,117 @@
+[gd_scene load_steps=9 format=3 uid="uid://b8ea3e5gbf450"]
+
+[ext_resource type="Script" uid="uid://efkqse0oahnk" path="res://SCRIPTS/HUD/COMPONENTS/base_button.gd" id="1_hwfie"]
+[ext_resource type="Texture2D" uid="uid://cjy0gk37h1tp8" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/Base_bttn_press.png" id="1_m5t3o"]
+[ext_resource type="Script" uid="uid://cnkikoph4nd27" path="res://SCRIPTS/HUD/COMPONENTS/hot_spot.gd" id="2_3glgr"]
+[ext_resource type="Texture2D" uid="uid://f1vps1rgdy2s" path="res://ASSETS/GRAPHICS/HUD/BUTTONS/Base_bttn_idle.png" id="2_hwfie"]
+[ext_resource type="FontVariation" uid="uid://b7q8o76xhan6l" path="res://ASSETS/STYLES/Base_bttn_FONT.tres" id="3_3glgr"]
+[ext_resource type="StyleBox" uid="uid://dw04jsu3vtdmm" path="res://ASSETS/STYLES/panel_shadow.tres" id="3_326og"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fp6y7"]
+texture = ExtResource("1_m5t3o")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+region_rect = Rect2(-3, -3, 91, 51)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_djdet"]
+texture = ExtResource("2_hwfie")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+region_rect = Rect2(-3, -2, 91, 50)
+
+[node name="Base_button" type="Control" node_paths=PackedStringArray("Container_obj", "HOT_SPOT", "Pressed_texture", "Idle_texture", "Caption")]
+texture_filter = 1
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 360.0
+offset_bottom = 80.0
+mouse_filter = 2
+script = ExtResource("1_hwfie")
+Container_obj = NodePath("Container_obj")
+HOT_SPOT = NodePath("Container_obj/HOT_SPOT")
+Pressed_texture = NodePath("Container_obj/Pressed_texture")
+Idle_texture = NodePath("Container_obj/Idle_texture")
+Caption = NodePath("Container_obj/Caption")
+
+[node name="Container_obj" type="Control" parent="."]
+custom_minimum_size = Vector2(100, 50)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = -25.0
+offset_right = 50.0
+offset_bottom = 25.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(50, 25)
+mouse_filter = 2
+
+[node name="HOT_SPOT" type="ColorRect" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0, 0, 0)
+script = ExtResource("2_3glgr")
+
+[node name="Shadow" type="Panel" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("3_326og")
+
+[node name="Pressed_texture" type="Panel" parent="Container_obj"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_fp6y7")
+
+[node name="Idle_texture" type="Panel" parent="Container_obj"]
+modulate = Color(1, 0, 0, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_djdet")
+
+[node name="Caption" type="Label" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 8
+theme_override_constants/shadow_outline_size = 8
+theme_override_fonts/font = ExtResource("3_3glgr")
+theme_override_font_sizes/font_size = 32
+text = "CAPTION"
+horizontal_alignment = 1
+vertical_alignment = 1

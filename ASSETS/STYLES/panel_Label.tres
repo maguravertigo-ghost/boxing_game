@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" load_steps=2 format=3 uid="uid://c41ye4mbl4j1g"]
+
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="1_gk3mv"]
+
+[resource]
+base_font = ExtResource("1_gk3mv")
+spacing_glyph = 1
+spacing_top = 1

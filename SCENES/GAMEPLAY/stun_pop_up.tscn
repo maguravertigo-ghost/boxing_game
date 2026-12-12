@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3 uid="uid://d38v4vqxed36t"]
+
+[ext_resource type="Script" uid="uid://bnk4qs2c82rji" path="res://SCRIPTS/HUD/COMPONENTS/stun_pop_up.gd" id="1_spxow"]
+[ext_resource type="Texture2D" uid="uid://bowrufvq43ybu" path="res://ASSETS/GRAPHICS/HUD/LOGO/stun_logo.png" id="2_31ao4"]
+
+[node name="Stun_PopUP" type="Node2D" node_paths=PackedStringArray("STUN_Logo")]
+script = ExtResource("1_spxow")
+STUN_Logo = NodePath("STUN_Logo")
+
+[node name="STUN_Logo" type="TextureRect" parent="."]
+texture_filter = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -71.0
+offset_top = -35.0
+offset_right = 70.0
+offset_bottom = 35.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_31ao4")

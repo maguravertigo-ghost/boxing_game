@@ -1,0 +1,341 @@
+[gd_scene load_steps=22 format=3 uid="uid://d1m3jfajnhgd3"]
+
+[ext_resource type="Script" uid="uid://cufewb8h2mba6" path="res://SCRIPTS/BOXER/rigid_boxer.gd" id="1_0drb5"]
+[ext_resource type="Texture2D" uid="uid://bjffrjsyljxd4" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/Body.png" id="2_rbvfj"]
+[ext_resource type="Script" uid="uid://d2sh2m40ldwxc" path="res://SCRIPTS/BOXER/two_bones_ik.gd" id="3_jl5wx"]
+[ext_resource type="Texture2D" uid="uid://bp4vsx3ljrrs" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/L_shoulder.png" id="4_6axk5"]
+[ext_resource type="Texture2D" uid="uid://b3b4fgw5qwia2" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/L_forearm.png" id="5_guxu5"]
+[ext_resource type="Texture2D" uid="uid://bfhonwdf3do7i" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/R_shoulder.png" id="6_vbe1v"]
+[ext_resource type="Texture2D" uid="uid://b8v2ye5206ix6" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/R_forearm.png" id="7_6l0a4"]
+[ext_resource type="Script" uid="uid://213ruiapla5m" path="res://SCRIPTS/BOXER/head_solver.gd" id="8_vbe1v"]
+[ext_resource type="Texture2D" uid="uid://crvj1nav2ayl8" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/Head.png" id="8_wemu7"]
+[ext_resource type="Texture2D" uid="uid://bojrmvsdnbvdj" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/L_Leg.png" id="9_0056e"]
+[ext_resource type="Script" uid="uid://dg648exvlxsg2" path="res://SCRIPTS/DEBUG/drag_marker.gd" id="10_6axk5"]
+[ext_resource type="Texture2D" uid="uid://be8apqb7k6vpv" path="res://ASSETS/GRAPHICS/BOXER/Hesus_Sanches/R_Leg.png" id="10_rbbwv"]
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="11_guxu5"]
+[ext_resource type="StyleBox" uid="uid://fchykxiaf1po" path="res://ASSETS/STYLES/drag_panel.tres" id="12_vbe1v"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_guxu5"]
+size = Vector2(258, 108)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rbvfj"]
+size = Vector2(98, 282)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_e12ke"]
+friction = 0.0
+rough = true
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_elw31"]
+radius = 23.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vbe1v"]
+resource_local_to_scene = true
+bg_color = Color(0.388235, 0.72549, 0.239216, 0.392157)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.47451, 0.211765, 0.0392157, 0.196078)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="FontVariation" id="FontVariation_wemu7"]
+base_font = ExtResource("11_guxu5")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6l0a4"]
+resource_local_to_scene = true
+bg_color = Color(0.443137, 0.486275, 0.823529, 0.392157)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.47451, 0.211765, 0.0392157, 0.196078)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Rigid_Boxer" type="RigidBody2D" node_paths=PackedStringArray("target_L_ARM", "target_R_ARM", "target_Head", "HEAD", "L_ARM", "R_ARM")]
+texture_filter = 1
+collision_layer = 2
+collision_mask = 16
+script = ExtResource("1_0drb5")
+target_L_ARM = NodePath("Target_L_ARM")
+target_R_ARM = NodePath("Target_R_ARM")
+target_Head = NodePath("Target_Head")
+HEAD = NodePath("HEAD")
+L_ARM = NodePath("Body_spr/Left_ARM")
+R_ARM = NodePath("Body_spr/Right_ARM")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="."]
+position = Vector2(4, -54)
+shape = SubResource("RectangleShape2D_guxu5")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+z_index = 4000
+z_as_relative = false
+position = Vector2(0, -141)
+shape = SubResource("RectangleShape2D_rbvfj")
+
+[node name="Body_spr" type="Sprite2D" parent="."]
+z_index = 2000
+z_as_relative = false
+position = Vector2(13, -155)
+scale = Vector2(2, 2)
+texture = ExtResource("2_rbvfj")
+offset = Vector2(0, -25)
+
+[node name="Left_ARM" type="Node2D" parent="Body_spr" node_paths=PackedStringArray("parent_link", "target", "shoulder_sprite", "forearm_node", "tip_marker", "Fist")]
+z_index = 2990
+z_as_relative = false
+position = Vector2(13, -46)
+scale = Vector2(0.5, 0.5)
+script = ExtResource("3_jl5wx")
+parent_link = NodePath("../..")
+target = NodePath("../../Target_L_ARM")
+shoulder_sprite = NodePath("L_shoulder_sprite2d")
+forearm_node = NodePath("L_shoulder_sprite2d/Left_forearm")
+tip_marker = NodePath("L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d/Marker_Tip")
+Fist = NodePath("L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d/Fist")
+
+[node name="L_shoulder_sprite2d" type="Sprite2D" parent="Body_spr/Left_ARM"]
+z_index = 1700
+z_as_relative = false
+position = Vector2(1.67802e-09, 7.62939e-06)
+scale = Vector2(1.99978, 1.99978)
+texture = ExtResource("4_6axk5")
+offset = Vector2(7.62939e-06, 20.5022)
+
+[node name="Left_forearm" type="Node2D" parent="Body_spr/Left_ARM/L_shoulder_sprite2d"]
+position = Vector2(3.00033, 43.5048)
+scale = Vector2(0.500055, 0.500055)
+
+[node name="L_forearm_sprite2d" type="Sprite2D" parent="Body_spr/Left_ARM/L_shoulder_sprite2d/Left_forearm"]
+z_index = 1750
+z_as_relative = false
+position = Vector2(1.52588e-05, 0)
+rotation = 1.5708
+scale = Vector2(1.99968, 1.99968)
+texture = ExtResource("5_guxu5")
+offset = Vector2(26.0383, -1.92118)
+
+[node name="Marker_Tip" type="Marker2D" parent="Body_spr/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d"]
+position = Vector2(53.0084, 0)
+
+[node name="Fist" type="StaticBody2D" parent="Body_spr/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d"]
+z_index = 4000
+z_as_relative = false
+position = Vector2(53.0084, 0)
+rotation = -1.5708
+scale = Vector2(0.500079, 0.500079)
+collision_layer = 4096
+collision_mask = 272
+physics_material_override = SubResource("PhysicsMaterial_e12ke")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body_spr/Left_ARM/L_shoulder_sprite2d/Left_forearm/L_forearm_sprite2d/Fist"]
+shape = SubResource("CircleShape2D_elw31")
+
+[node name="Right_ARM" type="Node2D" parent="Body_spr" node_paths=PackedStringArray("parent_link", "target", "shoulder_sprite", "forearm_node", "tip_marker", "Fist")]
+z_index = 3000
+z_as_relative = false
+position = Vector2(-4.5, -51)
+scale = Vector2(0.5, 0.5)
+script = ExtResource("3_jl5wx")
+parent_link = NodePath("../..")
+target = NodePath("../../Target_R_ARM")
+shoulder_sprite = NodePath("R_shoulder_sprite2d")
+forearm_node = NodePath("R_shoulder_sprite2d/Right_forearm")
+tip_marker = NodePath("R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d/Marker_Tip")
+Fist = NodePath("R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d/Fist")
+
+[node name="R_shoulder_sprite2d" type="Sprite2D" parent="Body_spr/Right_ARM"]
+z_index = 2200
+z_as_relative = false
+position = Vector2(1.67802e-09, 7.62939e-06)
+scale = Vector2(1.99978, 1.99978)
+texture = ExtResource("6_vbe1v")
+offset = Vector2(7.62939e-06, 20.5022)
+
+[node name="Right_forearm" type="Node2D" parent="Body_spr/Right_ARM/R_shoulder_sprite2d"]
+position = Vector2(3.00033, 43.5048)
+scale = Vector2(0.500055, 0.500055)
+
+[node name="R_forearm_sprite2d" type="Sprite2D" parent="Body_spr/Right_ARM/R_shoulder_sprite2d/Right_forearm"]
+z_index = 2300
+z_as_relative = false
+position = Vector2(1.52588e-05, 0)
+rotation = 1.5708
+scale = Vector2(1.99968, 1.99968)
+texture = ExtResource("7_6l0a4")
+offset = Vector2(26.0383, -1.92118)
+
+[node name="Marker_Tip" type="Marker2D" parent="Body_spr/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d"]
+position = Vector2(53.0084, 0)
+
+[node name="Fist" type="StaticBody2D" parent="Body_spr/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d"]
+z_index = 4000
+z_as_relative = false
+position = Vector2(53.0084, 0)
+rotation = -1.5708
+scale = Vector2(0.500079, 0.500079)
+collision_layer = 4096
+collision_mask = 272
+physics_material_override = SubResource("PhysicsMaterial_e12ke")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body_spr/Right_ARM/R_shoulder_sprite2d/Right_forearm/R_forearm_sprite2d/Fist"]
+shape = SubResource("CircleShape2D_elw31")
+
+[node name="HEAD" type="Node2D" parent="." node_paths=PackedStringArray("target")]
+position = Vector2(38, -299)
+script = ExtResource("8_vbe1v")
+target = NodePath("../Target_Head")
+
+[node name="Head_spr" type="Sprite2D" parent="HEAD"]
+z_index = 2100
+z_as_relative = false
+position = Vector2(1, 6)
+scale = Vector2(1.99999, 1.99999)
+texture = ExtResource("8_wemu7")
+offset = Vector2(9, -8.5)
+
+[node name="L_Leg_spr" type="Sprite2D" parent="."]
+z_index = 1800
+z_as_relative = false
+position = Vector2(49, -110)
+rotation = 0.0174533
+scale = Vector2(2, 2)
+texture = ExtResource("9_0056e")
+offset = Vector2(0, 27.9999)
+
+[node name="R_Leg_spr" type="Sprite2D" parent="."]
+z_index = 1900
+z_as_relative = false
+position = Vector2(-21, -111)
+rotation = 0.261799
+scale = Vector2(2, 2)
+texture = ExtResource("10_rbbwv")
+offset = Vector2(-4.5, 30.4999)
+
+[node name="Target_L_ARM" type="Node2D" parent="."]
+z_index = 4050
+z_as_relative = false
+position = Vector2(167, -246)
+
+[node name="Drag_Panel" type="Panel" parent="Target_L_ARM" node_paths=PackedStringArray("marker")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_vbe1v")
+script = ExtResource("10_6axk5")
+marker = NodePath("..")
+
+[node name="Label" type="Label" parent="Target_L_ARM/Drag_Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_wemu7")
+text = "L"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Target_R_ARM" type="Node2D" parent="."]
+z_index = 4050
+z_as_relative = false
+position = Vector2(141, -219)
+
+[node name="Drag_Panel" type="Panel" parent="Target_R_ARM" node_paths=PackedStringArray("marker")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_6l0a4")
+script = ExtResource("10_6axk5")
+marker = NodePath("..")
+
+[node name="Label" type="Label" parent="Target_R_ARM/Drag_Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_wemu7")
+text = "R"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Target_Head" type="Node2D" parent="."]
+z_index = 4050
+z_as_relative = false
+position = Vector2(239, -317)
+
+[node name="Drag_Panel" type="Panel" parent="Target_Head" node_paths=PackedStringArray("marker")]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/panel = ExtResource("12_vbe1v")
+script = ExtResource("10_6axk5")
+marker = NodePath("..")
+
+[node name="Label" type="Label" parent="Target_Head/Drag_Panel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.5
+offset_top = -11.5
+offset_right = 26.5
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_wemu7")
+text = "H"
+horizontal_alignment = 1
+vertical_alignment = 1

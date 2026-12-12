@@ -1,0 +1,78 @@
+[gd_scene load_steps=7 format=3 uid="uid://lusife24evyt"]
+
+[ext_resource type="Script" uid="uid://bdhkc22i44p8f" path="res://SCRIPTS/DEBUG/bag_pin.gd" id="1_mo0o5"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_sb4hw"]
+bounce = 1.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_sb4hw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1288v"]
+bg_color = Color(0.933333, 0.870588, 0.0901961, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.120686, 0.0548671, 0.00482569, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_lpkmi"]
+blend_mode = 3
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_otfd0"]
+radius = 28.0
+height = 92.0001
+
+[node name="BAG_Pin" type="StaticBody2D" node_paths=PackedStringArray("Spring", "Rigid_BAG")]
+disable_mode = 1
+collision_layer = 0
+collision_mask = 0
+physics_material_override = SubResource("PhysicsMaterial_sb4hw")
+script = ExtResource("1_mo0o5")
+Spring = NodePath("Spring")
+Rigid_BAG = NodePath("Rigid_BAG")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_sb4hw")
+
+[node name="Spring" type="DampedSpringJoint2D" parent="."]
+node_a = NodePath("..")
+node_b = NodePath("../Rigid_BAG")
+length = 30.0
+stiffness = 64.0
+
+[node name="Rigid_BAG" type="RigidBody2D" parent="."]
+position = Vector2(0, 67)
+collision_layer = 256
+collision_mask = 4098
+
+[node name="BAG_shape" type="Panel" parent="Rigid_BAG"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -31.0
+offset_top = -2.0
+offset_right = 31.0
+offset_bottom = 95.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1288v")
+
+[node name="ColorRect" type="ColorRect" parent="Rigid_BAG/BAG_shape"]
+material = SubResource("CanvasItemMaterial_lpkmi")
+layout_mode = 0
+offset_top = 46.0
+offset_right = 62.0
+offset_bottom = 83.0
+mouse_filter = 2
+color = Color(0.994577, 5.46284e-06, 9.62615e-07, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rigid_BAG"]
+position = Vector2(0, 46.0001)
+shape = SubResource("CapsuleShape2D_otfd0")

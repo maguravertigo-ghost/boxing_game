@@ -1,0 +1,99 @@
+[gd_scene load_steps=5 format=3 uid="uid://ca445yv4117r"]
+
+[ext_resource type="Script" uid="uid://mfkabgkqi1pp" path="res://SCRIPTS/HUD/COMPONENTS/championship_string.gd" id="1_02j3j"]
+[ext_resource type="Script" uid="uid://cnkikoph4nd27" path="res://SCRIPTS/HUD/COMPONENTS/hot_spot.gd" id="2_h2y0f"]
+
+[sub_resource type="SystemFont" id="SystemFont_02j3j"]
+font_names = PackedStringArray("Sans-Serif", "Verdana")
+font_weight = 500
+subpixel_positioning = 0
+multichannel_signed_distance_field = true
+
+[sub_resource type="FontVariation" id="FontVariation_h2y0f"]
+base_font = SubResource("SystemFont_02j3j")
+variation_embolden = 0.28
+spacing_glyph = 1
+spacing_top = 1
+
+[node name="Championship_string" type="Control" node_paths=PackedStringArray("Container_obj", "HOT_SPOT", "Body_Rect", "Boxer_string")]
+custom_minimum_size = Vector2(364, 36)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 364.0
+offset_bottom = 36.0
+mouse_filter = 2
+script = ExtResource("1_02j3j")
+Container_obj = NodePath("Container_obj")
+HOT_SPOT = NodePath("Container_obj/HOT_SPOT")
+Body_Rect = NodePath("Container_obj/Body_Rect")
+Boxer_string = NodePath("MarginContainer/Boxer_string")
+Base_Color = Color(0.160784, 0.152941, 0.152941, 1)
+Self_Color = Color(0.478431, 0.517647, 0.988235, 1)
+Oppo_Color = Color(0.984314, 0.572549, 0.211765, 1)
+
+[node name="Container_obj" type="Control" parent="."]
+custom_minimum_size = Vector2(364, 36)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -182.0
+offset_top = -18.0
+offset_right = 182.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(182, 18)
+mouse_filter = 2
+
+[node name="HOT_SPOT" type="ColorRect" parent="Container_obj"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0, 0, 0)
+script = ExtResource("2_h2y0f")
+
+[node name="Body_Shadow" type="ColorRect" parent="Container_obj"]
+custom_minimum_size = Vector2(364, 36)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Body_Rect" type="ColorRect" parent="Container_obj"]
+custom_minimum_size = Vector2(364, 32)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 32.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+
+[node name="Boxer_string" type="Label" parent="MarginContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_h2y0f")
+theme_override_font_sizes/font_size = 21
+text = "# 18 . Hesus Sanches"
+vertical_alignment = 1

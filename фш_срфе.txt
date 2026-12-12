@@ -1,0 +1,696 @@
+руки крутит - что-то не так. маркеры рук вложены вот структура Rigit_Boxer: 
+
+Rigid_Boxer
+	BODY
+		Body_spr
+			Pants_overlay
+		Left_ARM
+			L_shoulder_sprite2d
+				Left_forearm
+					L_forearm_sprite2d
+						L_Gloves_overlay
+						Marker_Tip
+						Fist
+							CollisionShape2D
+		Right_ARM
+			R_shoulder_sprite2d
+				Right_forearm
+					R_forearm_sprite2d
+						R_Gloves_overlay
+						Marker_Tip
+						Fist
+							CollisionShape2D
+		HEAD
+			Head_spr
+		L_Leg_spr
+			L_Shoes_overlay
+		R_Leg_spr
+			R_Shoes_overlay
+		Target_L_ARM
+		Target_R_ARM
+		Target_Head
+	Target_Body
+
+Идея в том - что Target_ и solver - должны быть в одном слое 
+
+Rigid_Boxer (Rigid_Boxer_class)          ← корень (точка отсчёта)
+├── BODY (Body_solver_class)                        ← поворачивается ← использует локальные координаты
+│   ├── Body_spr (спрайт тела)
+│   ├── Left_ARM (Two_Bones_class)       ← использует локальные координаты
+│   ├── Target_Left_ARM (Node2D)            ← маркер (локальные координаты - в одном слое с: Left_ARM)
+│   ├── Right_ARM (Two_Bones_class)      ← использует локальные координаты
+│   ├── Target_Right_ARM (Node2D)            ← маркер (локальные координаты - в одном слое с: Right_ARM)
+│   ├── HEAD (Head_solver_class)         ← использует локальные координаты
+│   └── Target_HEAD (Node2D)            ← маркер (локальные координаты - в одном слое с: HEAD)
+└── Target_BODY (Node2D)                 ← маркер (локальные координаты - в одном слое с: BODY)
+└── Drag_Left_ARM (Drag_Marker_class)
+└── Drag_Right_ARM (Drag_Marker_class)
+└── Drag_HEAD (Drag_Marker_class)
+└── Drag_BODY (Drag_Marker_class)
+
+всё равно остаётся проблема с поворотом тела - Drag_ позиции нужно обрабатывать с учётом поворота тела BODY - в первую очередь
+Вобщем мне нужно чтобы Drag_ при повороте тела - не поворачивались - поэтому я их вынес.
+Методика такая: двигаем Drag_ - он двигает Target_ - по нему двигается solver_ - применяем ограничения углов и радиусов.
+Остаётся пересчитывать позиции Target_ относительно поворота BODY.
+А - Rigid_Boxer - реагирует на физику - тоесть всё тело (весь боксёр) - двигается - прыгает тут
+весь боксёр (визуально) поворачивается через BODY
+голова через HEAD (/ноги потом доделаем)
+руки поворачиваются и сгиб/разгиб - через изменения ARM 
+
+
+окей, маркеры работают как надо, я добавил панель дебаг инфо для маркеров, чтобы видеть параметры, 
+теперь нужно переделать Rigid_Boxer - под новые изменения маркеров, чтобы продолжить создавать анимации для боксёра
+есть ссылки на маркеры:
+
+# === МАРКЕРЫ (Drag_ классы) ===
+@export var target_L_ARM: Drag_Arm_class
+@export var target_R_ARM: Drag_Arm_class
+@export var target_Head: Drag_Limb_class
+@export var target_Body: Drag_Body_class
+@export var target_L_LEG: Drag_Limb_class
+@export var target_R_LEG: Drag_Limb_class
+
+вот код боксёра:
+## New take of boxer
+class_name Rigid_Boxer_class
+extends Node2D
+
+@export var Boxer_name: String = "Hesus Martines"
+
+@export var HP_BAR: HP_Bar_class
+
+# === МАРКЕРЫ (Drag_ классы) ===
+@export var target_L_ARM: Drag_Arm_class
+@export var target_R_ARM: Drag_Arm_class
+@export var target_Head: Drag_Limb_class
+@export var target_Body: Drag_Body_class
+@export var target_L_LEG: Drag_Limb_class
+@export var target_R_LEG: Drag_Limb_class
+
+# === КОНЕЧНОСТИ (Target_ узлы) ===
+@export var HEAD: Node2D           # Узел головы (поворачивается)
+@export var BODY: Node2D           # Узел тела (поворачивается)
+@export var L_ARM: Node2D          # Узел плеча левой руки
+@export var R_ARM: Node2D          # Узел плеча правой руки
+@export var L_LEG: Node2D          # Узел левой ноги руки
+@export var R_LEG: Node2D          # Узел правой ноги руки
+
+@export var Skin_Colorizer: Skin_Colorizer_class
+@export var Gloves_Colorizer: Gloves_Colorizer_class
+@export var Pants_Colorizer: Pants_Colorizer_class
+@export var Shoes_Colorizer: Shoes_Colorizer_class
+
+enum S{ MAIN, JAB, CROSS, UPPERCUT, BLOCK, BLOCK_OUT, HURT_HIT, SHOCK, KNOCKOUT, GET_BACK, OFF }
+var boxer_state:int = S.MAIN
+enum { NONE, LEFT_HAND, RIGHT_HAND }
+var swing_hand_type:int = NONE
+enum HS{ BASE, SWING, RELEASE, JITTER, GET_BACK, BLOCK, UPPERCUT, RADIAL, OFF }
+var L_hand_state:int = HS.BASE
+var R_hand_state:int = HS.BASE
+var uppercut_hand_index:int = RIGHT_HAND
+
+# === ГОЛОВА ===
+enum HS_HEAD{ BASE, SWAY, HURT_BACK, GET_BACK, OFF }
+var head_state:int = HS_HEAD.BASE
+enum HS_BODY{ BASE, STUN, HURT_BACK, GET_BACK, OFF }
+var body_state:int = HS_BODY.BASE
+
+var uppercut_Hand_index:int = LEFT_HAND
+
+# Параметры головы
+var head_base_angle: float = 0.0
+var head_current_angle: float = 0.0
+var head_target_angle: float = 0.0
+var head_Koeff: float = 0.0
+var head_Koeff_dir: float = 1.0
+var stun_bounce_counter:int = 0
+var stun_bounce_counter_MAX:int = 5
+var stun_event_is_active:bool = false
+var head_speed: float = 0.07
+var head_stun_speed: float = 0.11
+var head_MIN_angle: float = 9.0
+var head_MAX_angle: float = 10.0
+var head_hurt_angle: float = -79.0
+
+# === ПАРАМЕТРЫ ТЕЛА ===
+var body_base_angle: float = 0.0
+var body_current_angle: float = 0.0
+var body_MIN_angle: float = deg_to_rad(-3.5)
+var body_MAX_angle: float = deg_to_rad(1.5)
+var body_Koeff: float = 0.5
+var body_Koeff_dir: float = -1.0
+var body_speed: float = 0.045
+
+var S_keys:Array = []
+var HS_keys:Array = []
+var HS_HEAD_keys:Array = []
+
+var L_starting_pos:Vector2
+var L_destination_pos:Vector2
+var R_starting_pos:Vector2
+var R_destination_pos:Vector2
+
+var L_start_angle:float
+var L_final_angle:float
+var L_dist: float 
+var L_ang: float 
+var R_start_angle:float
+var R_final_angle:float
+var R_dist: float 
+var R_ang: float 
+
+var jitter_pos:Vector2
+var jitter_R:float = 5.0
+var jitter_delay:int = 0
+var jitter_delay_MAX:int = 6
+
+var Jab_jitter_vec:Vector2 = Vector2(-8,8)
+var Cross_jitter_vec:Vector2 = Vector2(-12,-9)
+
+var Block_delay:int = 0
+var Block_delay_MAX:int = 10
+
+var Koeff_L:float
+var Koeff_R:float
+
+var koeff_swing_jab:float = 0.16
+var koeff_swing_cross:float = 0.22
+var koeff_swing_uppercut:float = -0.12
+var koeff_get_back:float = 0.12
+var koeff_jab:float = 0.21
+var koeff_cross:float = 0.285
+var koeff_uppercut:float = 0.15
+
+var koeff_L_speed:float = 0.15
+var koeff_R_speed:float = 0.15
+
+var MIN:float = 0.0
+var MAX:float = 1.0
+
+var BLOCK_is_enabled:bool = false
+
+@export var Debug_Label: Label
+
+var fix_angle:float = PI / 4.0
+
+@export var PHYSICS:Physics_Solver_class
+
+var Shadow:Sprite2D
+
+var skip_frames_MAX:int = 1
+var skip_frames:int = skip_frames_MAX
+
+func _ready() -> void:
+	S_keys = S.keys()
+	HS_keys = HS.keys()
+	HS_HEAD_keys = HS_HEAD.keys()
+	
+	HP_BAR.reset(Boxer_name)
+	
+	# === ИНИЦИАЛИЗАЦИЯ ===
+	head_base_angle = deg_to_rad(9.0)
+	head_current_angle = head_base_angle
+	
+	# Устанавливаем базовые позиции
+	#base_stance()
+	
+	# for shadow movement
+	var parent_link:Control = self.get_parent()
+	
+	Shadow = Sprite2D.new()
+	Shadow.texture = G.Shadow_SRC
+	Shadow.scale *= 3.0
+	parent_link.add_child.call_deferred(Shadow)
+
+func _process(delta: float) -> void:
+	skip_frames -= 1
+	if skip_frames == 0:
+		skip_frames = skip_frames_MAX
+	else:
+		return
+	
+	Shadow.position.x = self.position.x
+	
+	if Input.is_action_just_released("debug_mode"):
+		G.Debug_flag = !G.Debug_flag
+	
+	Debug_Label.text = "1 "
+	Debug_Label.text += "\n2"
+	Debug_Label.text += "\n3"
+	Debug_Label.text += "\n4"
+
+	
+	
+	return
+	# === ОБНОВЛЕНИЕ ФИЗИКИ ===
+	PHYSICS.update_physics(delta)
+	PHYSICS.check_grounded()
+	
+	if Input.is_action_just_pressed("knockout") and PHYSICS.is_grounded:
+		if boxer_state == S.MAIN:
+			PHYSICS.apply_impulse_custom(Vector2(-40, -PHYSICS.jump_force))
+			STUN_event()
+	
+	if Input.is_action_just_pressed("test_HP"):
+		HP_BAR.CUT_HP_value(randi_range(1,10))
+	
+	match boxer_state:
+		S.MAIN:
+			if not stun_event_is_active:
+				if Input.is_action_just_pressed("ui_right"): # CROSS~
+					boxer_state = S.CROSS
+					calc_destination_move(LEFT_HAND, 75.0, 11.0)
+					koeff_L_speed = koeff_swing_cross
+					Koeff_L = MIN
+					L_hand_state = HS.SWING
+					move_limb_to_block(RIGHT_HAND)
+					return
+				if Input.is_action_just_pressed("ui_down"): # JAB~
+					boxer_state = S.JAB
+					calc_destination_move(RIGHT_HAND, 75.0, 25.0)
+					koeff_R_speed = koeff_swing_jab
+					Koeff_R = MIN
+					R_hand_state = HS.SWING
+					move_limb_to_block(LEFT_HAND)
+					return
+				if Input.is_action_just_pressed("ui_left"): # BLOCK~
+					if not BLOCK_is_enabled:
+						BLOCK_is_enabled = true
+						boxer_state = S.BLOCK
+						Block_delay = Block_delay_MAX
+						PHYSICS.apply_impulse_custom(Vector2(-120, -PHYSICS.jump_force))
+						move_limb_to_block(LEFT_HAND)
+						move_limb_to_block(RIGHT_HAND)
+						return
+				if Input.is_action_just_pressed("ui_up"): # uppercut~
+					if uppercut_Hand_index == LEFT_HAND:
+						uppercut_Hand_index = RIGHT_HAND
+					else:
+						uppercut_Hand_index = LEFT_HAND
+					
+					boxer_state = S.UPPERCUT
+					
+					if uppercut_Hand_index == RIGHT_HAND:
+						calc_destination_move(RIGHT_HAND, 100.0, 39.0)
+						koeff_R_speed = koeff_jab
+						Koeff_R = MIN
+						R_hand_state = HS.UPPERCUT
+						move_limb_to_block(LEFT_HAND)
+						return
+					else:
+						calc_destination_move(LEFT_HAND, 88.0, 26.0)
+						koeff_L_speed = koeff_jab
+						Koeff_L = MIN
+						L_hand_state = HS.UPPERCUT
+						move_limb_to_block(RIGHT_HAND)
+						return
+		
+		S.BLOCK:
+			Block_delay -= 1
+			if Block_delay == 0:
+				boxer_state = S.BLOCK_OUT
+		
+		S.BLOCK_OUT:
+			if L_hand_state == HS.OFF and R_hand_state == HS.OFF:
+				BLOCK_is_enabled = false
+				if Input.is_action_pressed("ui_left"):
+					BLOCK_is_enabled = true
+				
+				if not BLOCK_is_enabled:
+					calc_destination_move(LEFT_HAND, 102.0, -15.0)
+					koeff_L_speed = koeff_get_back
+					Koeff_L = MIN
+					L_hand_state = HS.BLOCK
+					
+					calc_destination_move(RIGHT_HAND, 96.0, 5.0)
+					koeff_R_speed = koeff_get_back
+					Koeff_R = MIN
+					R_hand_state = HS.BLOCK
+					
+					boxer_state = S.OFF
+		
+		S.OFF:
+			if L_hand_state == HS.OFF and R_hand_state == HS.OFF:
+				boxer_state = S.MAIN
+		
+		S.GET_BACK:
+			boxer_state = S.MAIN
+	
+	# === РУКИ ===
+	match L_hand_state:
+		HS.BASE:
+			pass
+		HS.SWING:
+			var done:bool = move_limb(LEFT_HAND)
+			if done:
+				calc_destination_move(LEFT_HAND, 230.0, -6.0, Cross_jitter_vec)
+				koeff_L_speed = koeff_cross
+				PHYSICS.apply_impulse_custom(Vector2(80, -50))
+				L_hand_state = HS.RELEASE
+		HS.RELEASE:
+			var done:bool = move_limb(LEFT_HAND, Koeff_L)
+			if done:
+				calc_destination_move(LEFT_HAND, 193.0, -6.0)
+				jitter_pos = L_ARM.position
+				jitter_delay = jitter_delay_MAX
+				L_hand_state = HS.JITTER
+		HS.JITTER:
+			var offset_dir:int = randi_range(-1,1)
+			var offset_y:float = float(offset_dir * jitter_R)
+			L_ARM.position = jitter_pos + Vector2(0, offset_y)
+			jitter_delay -= 1
+			if jitter_delay < 0:
+				calc_destination_move(LEFT_HAND, 102.0, -15.0)
+				koeff_L_speed = koeff_get_back
+				Koeff_L = MIN
+				L_hand_state = HS.GET_BACK
+		HS.GET_BACK:
+			var done:bool = move_limb(LEFT_HAND, Koeff_L)
+			if done:
+				boxer_state = S.GET_BACK
+				L_hand_state = HS.BASE
+		HS.BLOCK:
+			var done:bool = move_limb(LEFT_HAND, Koeff_L)
+			if done:
+				L_hand_state = HS.OFF
+		HS.UPPERCUT:
+			var done:bool = move_limb(LEFT_HAND)
+			if done:
+				PHYSICS.apply_impulse_custom(Vector2(40, -PHYSICS.jump_uppercut))
+				start_uppercut()
+		HS.RADIAL:
+			var done:bool = rotate_limb(LEFT_HAND, Koeff_L * Koeff_L)
+			if done:
+				calc_destination_move(LEFT_HAND, 102.0, -15.0)
+				koeff_L_speed = koeff_get_back
+				Koeff_L = MIN
+				jitter_pos = L_ARM.position
+				jitter_delay = 2
+				L_hand_state = HS.JITTER
+	
+	match R_hand_state:
+		HS.BASE:
+			pass
+		HS.SWING:
+			var done:bool = move_limb(RIGHT_HAND, Koeff_R * Koeff_R)
+			if done:
+				calc_destination_move(RIGHT_HAND, 230.0, -6.0, Jab_jitter_vec)
+				koeff_R_speed = koeff_jab
+				PHYSICS.apply_impulse_custom(Vector2(80, -50))
+				R_hand_state = HS.RELEASE
+		HS.RELEASE:
+			var done:bool = move_limb(RIGHT_HAND, Koeff_R)
+			if done:
+				calc_destination_move(RIGHT_HAND, 193.0, -6.0)
+				jitter_pos = R_ARM.position
+				jitter_delay = jitter_delay_MAX
+				R_hand_state = HS.JITTER
+		HS.JITTER:
+			var offset_dir:int = randi_range(-1,1)
+			var offset_y:float = float(offset_dir * jitter_R)
+			R_ARM.position = jitter_pos + Vector2(0, offset_y)
+			jitter_delay -= 1
+			if jitter_delay < 0:
+				calc_destination_move(RIGHT_HAND, 96.0, 6.0)
+				koeff_R_speed = koeff_get_back
+				R_hand_state = HS.GET_BACK
+		HS.GET_BACK:
+			var done:bool = move_limb(RIGHT_HAND, Koeff_R)
+			if done:
+				boxer_state = S.GET_BACK
+				R_hand_state = HS.BASE
+		HS.BLOCK:
+			var done:bool = move_limb(RIGHT_HAND, Koeff_R)
+			if done:
+				R_hand_state = HS.OFF
+		HS.UPPERCUT:
+			var done:bool = move_limb(RIGHT_HAND)
+			if done:
+				PHYSICS.apply_impulse_custom(Vector2(40, -PHYSICS.jump_uppercut))
+				start_uppercut()
+		HS.RADIAL:
+			var done:bool = rotate_limb(RIGHT_HAND, Koeff_R * Koeff_R)
+			if done:
+				calc_destination_move(RIGHT_HAND, 96.0, 5.0)
+				koeff_R_speed = koeff_get_back
+				Koeff_R = MIN
+				jitter_pos = R_ARM.position
+				jitter_delay = 2
+				R_hand_state = HS.JITTER
+	
+	# === ТЕЛО ===
+	match body_state:
+		HS_BODY.BASE:
+			pass
+		HS_BODY.STUN:
+			body_Koeff += body_speed * body_Koeff_dir
+			body_Koeff = clampf(body_Koeff, MIN, MAX)
+			var body_angle: float = lerpf(body_MIN_angle, body_MAX_angle, body_Koeff)
+			
+			# Двигаем маркер тела через Drag_Body
+			target_Body.rotate_to_angle(rad_to_deg(body_angle))
+			
+			if body_Koeff == MIN or body_Koeff == MAX:
+				body_Koeff_dir *= -1
+				stun_bounce_counter -= 1
+				if stun_bounce_counter == MIN:
+					body_current_angle = body_angle
+					body_state = HS_BODY.GET_BACK
+		HS_BODY.GET_BACK:
+			body_Koeff += body_speed * 2.0
+			body_Koeff = clampf(body_Koeff, MIN, MAX)
+			var body_angle: float = lerpf(body_current_angle, body_base_angle, body_Koeff)
+			
+			target_Body.rotate_to_angle(rad_to_deg(body_angle))
+			
+			if body_Koeff == MAX:
+				body_state = HS_BODY.BASE
+				stun_event_is_active = false
+				boxer_state = S.GET_BACK
+	
+	# === ГОЛОВА ===
+	match head_state:
+		HS_HEAD.BASE:
+			head_Koeff += head_speed * head_Koeff_dir
+			head_Koeff = clampf(head_Koeff, MIN, MAX)
+			
+			if head_Koeff == MIN or head_Koeff == MAX:
+				head_Koeff_dir *= -1.0
+			
+			var angle_deg: float = lerpf(head_MIN_angle, head_MAX_angle, head_Koeff)
+			target_Head.rotate_to_angle(angle_deg)
+		
+		HS_HEAD.HURT_BACK:
+			head_Koeff -= head_stun_speed
+			head_Koeff = clampf(head_Koeff, MIN, MAX)
+			var current_angle: float = lerpf(head_target_angle, head_current_angle, head_Koeff)
+			target_Head.rotate_to_angle(current_angle)
+			
+			if head_Koeff == MIN:
+				head_current_angle = head_target_angle
+				head_target_angle = head_MIN_angle
+				head_state = HS_HEAD.GET_BACK
+		
+		HS_HEAD.GET_BACK:
+			head_Koeff += head_speed
+			head_Koeff = clampf(head_Koeff, MIN, MAX)
+			var current_angle: float = lerpf(head_current_angle, head_target_angle, head_Koeff * head_Koeff)
+			target_Head.rotate_to_angle(current_angle)
+			
+			if head_Koeff == MAX:
+				head_state = HS_HEAD.BASE
+	
+	# === ОТЛАДКА ===
+	L_dist = L_ARM.global_position.distance_to(L_ARM.global_position)
+	R_dist = R_ARM.global_position.distance_to(R_ARM.global_position)
+	L_ang = rad_to_deg(L_ARM.global_position.angle_to_point(L_ARM.global_position))
+	R_ang = rad_to_deg(R_ARM.global_position.angle_to_point(R_ARM.global_position))
+
+	Debug_Label.text = "L: dist=" + str(int(L_dist)) + " ang=" + str(int(L_ang)) + "°"
+	Debug_Label.text += "\nR: dist=" + str(int(R_dist)) + " ang=" + str(int(R_ang)) + "° / B: " + str(int(rad_to_deg(BODY.rotation)))
+	Debug_Label.text += "\nH: " + str(int(rad_to_deg(HEAD.rotation))) + "° / x:" + str(position.x) + ", y: " + str(position.y)
+	Debug_Label.text += "\nState: " + str(S_keys[boxer_state]) + " | L:" + str(HS_keys[L_hand_state]) + " R:" + str(HS_keys[R_hand_state])+ " H:" + str(HS_HEAD_keys[head_state])
+
+func STUN_event() -> void:
+	prints("STUN_event >")
+	HP_BAR.Start_STUN_Event(global_position.x + 120, HEAD.global_position.y)
+
+	head_current_angle = rad_to_deg(HEAD.rotation)
+	head_target_angle = head_hurt_angle
+	head_Koeff = MAX
+	head_Koeff_dir = -1.0
+	
+	stun_bounce_counter = stun_bounce_counter_MAX
+	stun_event_is_active = true
+	
+	body_current_angle = body_base_angle  
+	body_Koeff = 0.5
+	body_Koeff_dir = -1.0
+	
+	boxer_state = S.HURT_HIT
+	head_state = HS_HEAD.HURT_BACK
+	body_state = HS_BODY.STUN
+	
+	calc_destination_move(LEFT_HAND, 158.0, 66.0)
+	koeff_L_speed = koeff_cross
+	L_hand_state = HS.BLOCK
+
+	calc_destination_move(RIGHT_HAND, 184.0, 73.0)
+	koeff_R_speed = koeff_cross
+	R_hand_state = HS.BLOCK
+
+func base_stance() -> void:
+	# Устанавливаем базовые позиции через маркеры
+	target_Body.rotate_to_angle(0.0)
+	target_Head.rotate_to_angle(9.0)
+	
+	# Руки в стойку
+	move_hand_by_marker(L_ARM, 102, deg_to_rad(-16))
+	move_hand_by_marker(R_ARM, 96, deg_to_rad(6))
+	
+	head_state = HS_HEAD.BASE
+	head_Koeff = MIN
+
+func move_hand_by_marker(target_node: Node2D, param_dist: float, param_angle: float) -> void:
+	var new_vec: Vector2 = Vector2.RIGHT * param_dist
+	new_vec = new_vec.rotated(param_angle)
+	var new_pos: Vector2 = target_node.position + new_vec
+	target_node.position = new_pos
+
+func calc_destination_move(param_ARM: int, param_dist: float, param_angle: float, param_jitter_vec: Vector2 = Vector2.ZERO) -> void:
+	var add_angle: float = 0.0
+	if param_jitter_vec != Vector2.ZERO:
+		add_angle = randf_range(param_jitter_vec.x, param_jitter_vec.y)
+		add_angle = deg_to_rad(add_angle)
+	
+	var new_angle: float = deg_to_rad(param_angle)
+	var move_vec: Vector2 = Vector2.RIGHT.rotated(new_angle + add_angle)
+	
+	if param_ARM == LEFT_HAND:
+		L_starting_pos = L_ARM.position
+		L_destination_pos = L_ARM.position + move_vec * param_dist
+	else:
+		R_starting_pos = R_ARM.position
+		R_destination_pos = R_ARM.position + move_vec * param_dist
+
+func move_limb(param_ARM: int, multiplyer: float = 1.0) -> bool:
+	var done: bool = false
+	if param_ARM == LEFT_HAND:
+		Koeff_L += koeff_L_speed
+		Koeff_L = clampf(Koeff_L, MIN, MAX)
+		L_ARM.position = lerp(L_starting_pos, L_destination_pos, Koeff_L * multiplyer)
+		if Koeff_L == MAX:
+			Koeff_L = MIN
+			done = true
+	else:
+		Koeff_R += koeff_R_speed
+		Koeff_R = clampf(Koeff_R, MIN, MAX)
+		R_ARM.position = lerp(R_starting_pos, R_destination_pos, Koeff_R * multiplyer)
+		if Koeff_R == MAX:
+			Koeff_R = MIN
+			done = true
+	
+	return done
+
+func move_limb_to_block(param_ARM: int) -> void:
+	if param_ARM == LEFT_HAND:
+		calc_destination_move(LEFT_HAND, 74.0, -26.0)
+		koeff_L_speed = koeff_get_back
+		Koeff_L = MIN
+		L_hand_state = HS.BLOCK
+	else:
+		calc_destination_move(RIGHT_HAND, 75.0, -11.0)
+		koeff_R_speed = koeff_get_back
+		Koeff_R = MIN
+		R_hand_state = HS.BLOCK
+
+func rotate_limb(param_ARM: int, multiplyer: float = 1.0) -> bool:
+	var done: bool = false
+	if param_ARM == LEFT_HAND:
+		Koeff_L += koeff_L_speed
+		Koeff_L = clampf(Koeff_L, MIN, MAX)
+		var move_angle: float = lerp(L_final_angle, L_start_angle, Koeff_L * multiplyer)
+		var rot_vec: Vector2 = Vector2.RIGHT.rotated(move_angle)
+		L_ARM.position = L_ARM.position + rot_vec * L_dist
+		if Koeff_L == MIN:
+			Koeff_L = MIN
+			done = true
+	else:
+		Koeff_R += koeff_R_speed
+		Koeff_R = clampf(Koeff_R, MIN, MAX)
+		var move_angle: float = lerp(R_final_angle, R_start_angle, Koeff_R * multiplyer)
+		var rot_vec: Vector2 = Vector2.RIGHT.rotated(move_angle)
+		R_ARM.position = R_ARM.position + rot_vec * R_dist
+		if Koeff_R == MIN:
+			Koeff_R = MIN
+			done = true
+	
+	return done
+
+func start_uppercut() -> void:
+	if uppercut_Hand_index == RIGHT_HAND:
+		calc_radial_move(RIGHT_HAND)
+		koeff_R_speed = koeff_swing_uppercut
+		Koeff_R = MAX
+		R_hand_state = HS.RADIAL
+	else:
+		calc_radial_move(LEFT_HAND)
+		koeff_L_speed = koeff_swing_uppercut
+		Koeff_L = MAX
+		L_hand_state = HS.RADIAL
+
+func calc_radial_move(param_ARM: int) -> void:
+	if param_ARM == LEFT_HAND:
+		L_ang = L_ARM.global_position.angle_to_point(L_ARM.global_position)
+		L_dist = L_ARM.global_position.distance_to(L_ARM.global_position)
+		L_start_angle = L_ang
+		L_final_angle = deg_to_rad(-55.0)
+	else:
+		R_ang = R_ARM.global_position.angle_to_point(R_ARM.global_position)
+		R_dist = R_ARM.global_position.distance_to(R_ARM.global_position)
+		R_start_angle = R_ang
+		R_final_angle = deg_to_rad(-45.0)
+
+
+теперь базовая стойка работает, от неё мы создаём стойку блока, 
+руки приближаются вплотную к голове, 
+при этом положение каждой руки - используется при ударах - для этого нужна функция - move_limb_to_block
+ - например при ударе левой рукой - cross - правая рука движется к блоку (move_limb_to_block)
+ - а левая рука двигается в положение замаха - когда замах закончен - делаем выброс руки, 
+ когда выброс выполнен - делаем подёргивание руки - jitter - для эффекта резкого пружинистого удара, 
+ когда jitter закончен - возвращаем руку в её base_stance положение, 
+ аналогично для правой руки jab - левая движется в блок (move_limb_to_block), 
+ правая в замах - выброс - jitter - возврат.
+ для апперкотов - ситуация похожая - например апперкот правой рукой - двигаем левую руку в блок (move_limb_to_block), 
+ правая в замах - заводим правую руку вниз, полусогнутую, 
+ так чтобы она при движении вверх описывала полукруг, 
+ и теперь нам ненадо использовать _calc_radial_move - т.к. мы можем двигать маркер по радиусу
+ - т.к. магнитуда уже установлена - мы поворачиваем маркер _rotate_to_angle
+ - интерполируя угол от max_angle до min_angle - когда рука закончила движение по радиусу
+ - выполняем jitter - возвращаем в base_stance - аналогично для левого апперкота.
+ Блок - из базовой стойки - зажимаем клавишу блока - обе руки двигаются 
+ (интерполируются - из того места где они сейчас) в свои позиции move_limb_to_block
+ - пока клавиша удерживается - руки не двигаются - отпускаем клавишу 
+ - руки возвращаются в base_stance - вобщем-то простая механика. 
+ Только раньше положения маркера руки были другими - теперь осталось выяснить положение маркера для каждого положения рук. 
+ У нас есть base_stance. 
+ Далее для блока (position (x,y)): RA = 68.781, -268.857 / LA = 97.348, -284.118
+ swing - замах правой для джеба
+RA = 69.781, -205.857
+swing - замах левой для кросса
+LA = 67.348, -196.118
+выброс руки - для того, чтобы удары небыли однообразными - мы добавляем смещение угла (вычисляем векторами) -
+т.е. рука как бы бьёт примерно туда (примерно в голову - кросс, примерно в подбородок - джеб)
+конечная точка выброса для jab:
+RA = mag: 192 , ang: -3.431
+конечная точка выброса для cross:
+LA = mag: 71.699 , ang: 2.004
+замах для апперкота правой рукой:
+RA = 53.655, -132.492
+замах для апперкота левой рукой:
+LA = 92.309, -140.462
+для радиального движения рук используем углы - начальный берём от Vector_angle,
+конечный нужно подбирать - ну допустим вычислим их от конечной позиции рук:
+RA = 94.655, -366.492
+LA = 117.309, -366.462
+

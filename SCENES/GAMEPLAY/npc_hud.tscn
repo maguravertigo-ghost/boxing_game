@@ -1,0 +1,210 @@
+[gd_scene load_steps=10 format=3 uid="uid://o7jxppeynmlq"]
+
+[ext_resource type="Script" uid="uid://du54hvl7yai24" path="res://SCRIPTS/GAMEPLAY/npc_hud.gd" id="1_68wxo"]
+[ext_resource type="Texture2D" uid="uid://cvv0mi4ctmvm3" path="res://ASSETS/GRAPHICS/TRAINER/Baloon.png" id="1_bd8vn"]
+[ext_resource type="Texture2D" uid="uid://dr2f82wundvjl" path="res://ASSETS/GRAPHICS/TRAINER/Trainer_C.png" id="2_68wxo"]
+[ext_resource type="Texture2D" uid="uid://3gk0ix2mx0ki" path="res://ASSETS/GRAPHICS/TRAINER/Trainer_A.png" id="2_i31pi"]
+[ext_resource type="FontVariation" uid="uid://b7q8o76xhan6l" path="res://ASSETS/STYLES/Base_bttn_FONT.tres" id="4_6vb7u"]
+[ext_resource type="Texture2D" uid="uid://8pgaqb4hnudd" path="res://ASSETS/GRAPHICS/TRAINER/Trainer_B.png" id="4_wfvp3"]
+[ext_resource type="Script" uid="uid://hrkv4wtwhdl0" path="res://SCRIPTS/GAMEPLAY/speech_generator.gd" id="5_wfvp3"]
+
+[sub_resource type="SystemFont" id="SystemFont_mlgxv"]
+font_names = PackedStringArray("Verdana")
+font_weight = 600
+font_stretch = 200
+subpixel_positioning = 0
+multichannel_signed_distance_field = true
+
+[sub_resource type="FontVariation" id="FontVariation_dcfbf"]
+base_font = SubResource("SystemFont_mlgxv")
+spacing_glyph = 1
+spacing_space = 1
+spacing_top = 3
+
+[node name="NPC_HUD" type="Control" node_paths=PackedStringArray("SPEECH_GENERATOR", "Trainer_image", "Baloon", "Debug_Info", "STR_ARR")]
+texture_filter = 1
+custom_minimum_size = Vector2(634, 340)
+layout_mode = 3
+anchors_preset = 0
+offset_top = -340.0
+offset_right = 634.0
+mouse_filter = 2
+script = ExtResource("1_68wxo")
+TEX_Manager = ExtResource("2_i31pi")
+TEX_Tariner_A = ExtResource("2_68wxo")
+TEX_Tariner_B = ExtResource("4_wfvp3")
+SPEECH_GENERATOR = NodePath("SPEECH_GENERATOR")
+Trainer_image = NodePath("Container/Trainer_image")
+Baloon = NodePath("Baloon")
+Current_speech = "Fight Ricardo Monzon ?*Purse for the fight is,* Win  = $4000* Loss = $2000* Draw = $3000"
+Debug_Info = NodePath("Debug_Info")
+STR_ARR = [NodePath("Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_0/STR_0"), NodePath("Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_1/STR_1"), NodePath("Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_2/STR_2"), NodePath("Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_3/STR_3"), NodePath("Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_4/STR_4")]
+metadata/_edit_horizontal_guides_ = [-286.0]
+
+[node name="SPEECH_GENERATOR" type="Node" parent="." node_paths=PackedStringArray("NPC_link")]
+script = ExtResource("5_wfvp3")
+NPC_link = NodePath("..")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.6, 0.2, 0.8, 1)
+
+[node name="Baloon" type="Control" parent="."]
+custom_minimum_size = Vector2(453, 219)
+layout_mode = 1
+anchor_left = 0.249
+anchor_top = 0.197
+anchor_right = 0.249
+anchor_bottom = 0.197
+offset_left = 0.133987
+offset_top = 0.0199966
+offset_right = 453.134
+offset_bottom = 219.02
+mouse_filter = 2
+
+[node name="Baloon_texture" type="TextureRect" parent="Baloon"]
+custom_minimum_size = Vector2(453, 219)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_bd8vn")
+expand_mode = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="Baloon"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 38
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer_ROWS" type="VBoxContainer" parent="Baloon/MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HBoxContainer_Columns_0" type="HBoxContainer" parent="Baloon/MarginContainer/VBoxContainer_ROWS"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="STR_0" type="Label" parent="Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_0"]
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = SubResource("FontVariation_dcfbf")
+theme_override_font_sizes/font_size = 18
+text = "String text is placed here inside"
+
+[node name="HBoxContainer_Columns_1" type="HBoxContainer" parent="Baloon/MarginContainer/VBoxContainer_ROWS"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="STR_1" type="Label" parent="Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_1"]
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = SubResource("FontVariation_dcfbf")
+theme_override_font_sizes/font_size = 18
+text = "String text is placed here second"
+
+[node name="HBoxContainer_Columns_2" type="HBoxContainer" parent="Baloon/MarginContainer/VBoxContainer_ROWS"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="STR_2" type="Label" parent="Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_2"]
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = SubResource("FontVariation_dcfbf")
+theme_override_font_sizes/font_size = 18
+text = "String text is placed here third one"
+
+[node name="HBoxContainer_Columns_3" type="HBoxContainer" parent="Baloon/MarginContainer/VBoxContainer_ROWS"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="VSeparator" type="VSeparator" parent="Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_3"]
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="STR_3" type="Label" parent="Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_3"]
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = SubResource("FontVariation_dcfbf")
+theme_override_font_sizes/font_size = 18
+text = "String text is placed here once "
+
+[node name="HBoxContainer_Columns_4" type="HBoxContainer" parent="Baloon/MarginContainer/VBoxContainer_ROWS"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="VSeparator" type="VSeparator" parent="Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_4"]
+modulate = Color(1, 1, 1, 0)
+custom_minimum_size = Vector2(20, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="STR_4" type="Label" parent="Baloon/MarginContainer/VBoxContainer_ROWS/HBoxContainer_Columns_4"]
+layout_mode = 2
+size_flags_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = SubResource("FontVariation_dcfbf")
+theme_override_font_sizes/font_size = 18
+text = "String text is placed here another"
+
+[node name="Container" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Trainer_image" type="TextureRect" parent="Container"]
+custom_minimum_size = Vector2(340, 286)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -286.0
+offset_right = 340.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("2_68wxo")
+expand_mode = 2
+stretch_mode = 4
+
+[node name="Debug_Info" type="Label" parent="."]
+layout_mode = 1
+offset_right = 634.0
+offset_bottom = 68.0
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("4_6vb7u")
+text = "debug info"
+autowrap_mode = 2

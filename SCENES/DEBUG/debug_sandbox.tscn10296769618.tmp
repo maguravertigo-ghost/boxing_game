@@ -1,0 +1,285 @@
+[gd_scene load_steps=18 format=3 uid="uid://chvfawi5x0ix3"]
+
+[ext_resource type="Script" uid="uid://djwum0ad01qjd" path="res://SCRIPTS/DEBUG/debug_sandbox.gd" id="1_m467e"]
+[ext_resource type="Texture2D" uid="uid://cwtvywr1sk38l" path="res://ASSETS/GRAPHICS/STAGE/Ring_clean.png" id="2_lwib0"]
+[ext_resource type="SystemFont" uid="uid://c6j2t1mptljvc" path="res://FONTS/sys_font.tres" id="6_3gfa6"]
+[ext_resource type="Texture2D" uid="uid://bh5012oxhhuj6" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_shoulder.png" id="6_vl8pn"]
+[ext_resource type="Script" uid="uid://b5vn1gjbu5qs8" path="res://SCRIPTS/DEBUG/fps_label.gd" id="7_6x0u6"]
+[ext_resource type="Texture2D" uid="uid://6lnb3yo6hjsg" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_forearm.png" id="7_epqgg"]
+[ext_resource type="Texture2D" uid="uid://dkk57kqlinmna" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_Leg.png" id="7_ulntk"]
+[ext_resource type="Texture2D" uid="uid://bjffrjsyljxd4" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Body.png" id="8_njcu8"]
+[ext_resource type="FontVariation" uid="uid://c41ye4mbl4j1g" path="res://ASSETS/STYLES/panel_Label.tres" id="8_tn0im"]
+[ext_resource type="Texture2D" uid="uid://lsub5hghxbx0" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/Head.png" id="9_tn0im"]
+[ext_resource type="Script" uid="uid://byblwx062fetu" path="res://SCRIPTS/DEBUG/drag_marker_ex.gd" id="10_tn0im"]
+[ext_resource type="Texture2D" uid="uid://d2spw4bp7y2jn" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/L_Leg.png" id="10_ulntk"]
+[ext_resource type="Script" uid="uid://c85ld2opsq1qh" path="res://SCRIPTS/DEBUG/mouse_event_catcher.gd" id="11_ulntk"]
+[ext_resource type="Texture2D" uid="uid://b7j56y5a7gvm7" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_shoulder.png" id="12_ir1k4"]
+[ext_resource type="Texture2D" uid="uid://c72bm0dctdqtc" path="res://ASSETS/GRAPHICS/BOXER/BASE_BOXER/R_forearm.png" id="13_3lr4m"]
+[ext_resource type="Script" uid="uid://dqwvn6nh76tn2" path="res://SCRIPTS/DEBUG/drag_arm_IK_ex.gd" id="14_3lr4m"]
+
+[sub_resource type="FontVariation" id="FontVariation_njcu8"]
+base_font = ExtResource("6_3gfa6")
+
+[node name="DebugSandbox" type="Control" node_paths=PackedStringArray("Test_Marker")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_m467e")
+Test_Marker = NodePath("TEST_MARKER/Rigid_Boxer/BODY/R_Arm_Marker")
+metadata/_edit_horizontal_guides_ = [507.0, 246.0]
+metadata/_edit_vertical_guides_ = [283.0, 273.0, 367.0, 475.0]
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.138034, 0.138034, 0.138034, 1)
+
+[node name="Debug_Label" type="Label" parent="."]
+custom_minimum_size = Vector2(500, 40)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -250.0
+offset_top = 32.0
+offset_right = 250.0
+offset_bottom = 73.0
+grow_horizontal = 2
+pivot_offset = Vector2(250, 20)
+text = "debug data"
+vertical_alignment = 1
+
+[node name="Ring" type="TextureRect" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.418
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.135986
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_lwib0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FPS" type="Control" parent="."]
+process_mode = 3
+z_index = 4050
+layout_mode = 1
+anchor_top = 0.904
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.207947
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+metadata/_edit_lock_ = true
+
+[node name="FPS_Label" type="Label" parent="FPS"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.014
+anchor_top = 0.371
+anchor_right = 0.163
+anchor_bottom = 0.742
+offset_left = -0.128
+offset_top = -0.00200081
+offset_right = 0.223999
+offset_bottom = -0.00400162
+theme_override_colors/font_color = Color(0.141348, 0.376417, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = SubResource("FontVariation_njcu8")
+theme_override_font_sizes/font_size = 16
+text = "FPS: 60.0"
+vertical_alignment = 1
+script = ExtResource("7_6x0u6")
+metadata/_edit_lock_ = true
+
+[node name="Mouse_event_catcher" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("11_ulntk")
+
+[node name="TEST_MARKER" type="Node2D" parent="."]
+texture_filter = 1
+
+[node name="Boxer_Marker" type="Node2D" parent="TEST_MARKER" node_paths=PackedStringArray("Mouse_event_catcher", "body_node")]
+position = Vector2(371, 140)
+script = ExtResource("10_tn0im")
+Mouse_event_catcher = NodePath("../../Mouse_event_catcher")
+body_node = NodePath("../Rigid_Boxer")
+
+[node name="Rigid_Boxer" type="Node2D" parent="TEST_MARKER"]
+position = Vector2(283, 507)
+
+[node name="BODY" type="Node2D" parent="TEST_MARKER/Rigid_Boxer"]
+position = Vector2(0, -177)
+
+[node name="L_ARM" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY"]
+position = Vector2(29, -84)
+
+[node name="Shoulder_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY/L_ARM"]
+position = Vector2(34, 7)
+rotation = -1.5708
+scale = Vector2(2, 2)
+texture = ExtResource("6_vl8pn")
+
+[node name="L_FOREARM" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY/L_ARM"]
+position = Vector2(85, 0)
+
+[node name="Forearm_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY/L_ARM/L_FOREARM"]
+position = Vector2(54, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("7_epqgg")
+
+[node name="L_FIST" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY/L_ARM/L_FOREARM"]
+position = Vector2(108, 0)
+
+[node name="L_Arm_Marker" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY" node_paths=PackedStringArray("Forearm_node", "Fist_node", "Mouse_event_catcher", "body_node")]
+script = ExtResource("14_3lr4m")
+Forearm_node = NodePath("../L_ARM/L_FOREARM")
+Fist_node = NodePath("../L_ARM/L_FOREARM/L_FIST")
+Mouse_event_catcher = NodePath("../../../../Mouse_event_catcher")
+body_node = NodePath("../L_ARM")
+
+[node name="L_LEG" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY"]
+position = Vector2(36, 71)
+
+[node name="L_Leg_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY/L_LEG"]
+position = Vector2(4, 48)
+scale = Vector2(2, 2)
+texture = ExtResource("10_ulntk")
+
+[node name="R_LEG" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY"]
+position = Vector2(-32, 72)
+rotation = 0.0942478
+
+[node name="R_Leg_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY/R_LEG"]
+position = Vector2(-9.93447, 51.8296)
+scale = Vector2(2, 2)
+texture = ExtResource("7_ulntk")
+
+[node name="Body_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY"]
+position = Vector2(1.5, -34)
+scale = Vector2(2, 2)
+texture = ExtResource("8_njcu8")
+
+[node name="HEAD" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY"]
+position = Vector2(20, -127)
+
+[node name="Head_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY/HEAD"]
+position = Vector2(22, -17)
+scale = Vector2(2, 2)
+texture = ExtResource("9_tn0im")
+
+[node name="Head_Marker" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY" node_paths=PackedStringArray("Mouse_event_catcher", "body_node")]
+position = Vector2(88, -190)
+script = ExtResource("10_tn0im")
+Marker_Radius = 90.0
+Mouse_event_catcher = NodePath("../../../../Mouse_event_catcher")
+body_node = NodePath("../HEAD")
+
+[node name="L_Leg_Marker" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY" node_paths=PackedStringArray("Mouse_event_catcher", "body_node")]
+position = Vector2(88, -190)
+script = ExtResource("10_tn0im")
+Marker_Radius = 90.0
+Mouse_event_catcher = NodePath("../../../../Mouse_event_catcher")
+body_node = NodePath("../L_LEG")
+
+[node name="R_Leg_Marker" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY" node_paths=PackedStringArray("Mouse_event_catcher", "body_node")]
+position = Vector2(88, -190)
+script = ExtResource("10_tn0im")
+Marker_Radius = 90.0
+Mouse_event_catcher = NodePath("../../../../Mouse_event_catcher")
+body_node = NodePath("../R_LEG")
+
+[node name="R_ARM" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY"]
+position = Vector2(-10, -84)
+
+[node name="Shoulder_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY/R_ARM"]
+position = Vector2(39, 3)
+rotation = -1.5708
+scale = Vector2(2, 2)
+texture = ExtResource("12_ir1k4")
+
+[node name="R_FOREARM" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY/R_ARM"]
+position = Vector2(94, 0)
+
+[node name="Forearm_texture" type="Sprite2D" parent="TEST_MARKER/Rigid_Boxer/BODY/R_ARM/R_FOREARM"]
+position = Vector2(54, -8)
+scale = Vector2(2, 2)
+texture = ExtResource("13_3lr4m")
+
+[node name="R_FIST" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY/R_ARM/R_FOREARM"]
+position = Vector2(108, 0)
+
+[node name="R_Arm_Marker" type="Node2D" parent="TEST_MARKER/Rigid_Boxer/BODY" node_paths=PackedStringArray("Forearm_node", "Fist_node", "Mouse_event_catcher", "body_node")]
+script = ExtResource("14_3lr4m")
+Forearm_node = NodePath("../R_ARM/R_FOREARM")
+Fist_node = NodePath("../R_ARM/R_FOREARM/R_FIST")
+Mouse_event_catcher = NodePath("../../../../Mouse_event_catcher")
+body_node = NodePath("../R_ARM")
+
+[node name="Body_Marker" type="Node2D" parent="TEST_MARKER/Rigid_Boxer" node_paths=PackedStringArray("Mouse_event_catcher", "body_node")]
+position = Vector2(88, -367)
+script = ExtResource("10_tn0im")
+Mouse_event_catcher = NodePath("../../../Mouse_event_catcher")
+body_node = NodePath("../BODY")
+
+[node name="TEST_MARKER2" type="Node2D" parent="."]
+texture_filter = 1
+position = Vector2(1152, 65)
+scale = Vector2(-1, 1)
+
+[node name="Body_texture" type="Sprite2D" parent="TEST_MARKER2"]
+position = Vector2(250, 233)
+scale = Vector2(2, 2)
+texture = ExtResource("8_njcu8")
+
+[node name="HEAD" type="Node2D" parent="TEST_MARKER2"]
+position = Vector2(272, 140)
+
+[node name="Head_texture" type="Sprite2D" parent="TEST_MARKER2/HEAD"]
+position = Vector2(22, -17)
+scale = Vector2(2, 2)
+texture = ExtResource("9_tn0im")
+
+[node name="Head_Marker" type="Node2D" parent="TEST_MARKER2" node_paths=PackedStringArray("Mouse_event_catcher", "body_node")]
+position = Vector2(371, 140)
+script = ExtResource("10_tn0im")
+Mouse_event_catcher = NodePath("../../Mouse_event_catcher")
+body_node = NodePath("../HEAD")
+
+[node name="Debug_Label" type="Label" parent="TEST_MARKER2/Head_Marker"]
+visible = false
+offset_right = 260.0
+offset_bottom = 48.0
+scale = Vector2(-1, 1)
+pivot_offset = Vector2(130, 0)
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("8_tn0im")
+text = "Debug_Label"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="ColorRect2" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 507.0
+offset_right = 12.0
+offset_bottom = 648.0
+color = Color(0, 0, 0, 1)
