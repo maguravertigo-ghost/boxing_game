@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 	var main: Node = load("res://SCENES/GAMEPLAY/main.tscn").instantiate()
 	root.add_child(main)
+	_walk(main, -1) # сразу после инстанса - до первого кадра~
 
 	for i in frames:
 		await process_frame

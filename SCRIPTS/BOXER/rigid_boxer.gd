@@ -326,7 +326,7 @@ func Init_Boxer() -> void:
 func _ready() -> void:
 	# get keys for debug label~
 	S_keys = S.keys()
-	HS_keys = HS.keys()
+	HS_keys = ARM_Controller_class.HS.keys() # enum HS живёт в arm_controller.gd~
 	
 	HS_BODY_keys = HS_BODY.keys()
 	HS_KNOCKOUT_keys = HS_KNOCKOUT.keys()
@@ -809,9 +809,9 @@ func _update_hands() -> void:
 
 ## рука, которая держала блок (вторая при ударе) - возвращается в стойку~
 func _release_block_hands() -> void:
-	if L_ARM_Controller.arm_state == HS.BLOCK:
+	if L_ARM_Controller.arm_state == ARM_Controller_class.HS.BLOCK:
 		L_ARM_Controller.to_BASE(back_limb_anim_speed, MAX)
-	if R_ARM_Controller.arm_state == HS.BLOCK:
+	if R_ARM_Controller.arm_state == ARM_Controller_class.HS.BLOCK:
 		R_ARM_Controller.to_BASE(back_limb_anim_speed, MAX)
 
 ## прервать удар (например удар поймали в блок) - рука дрожит и уходит в базу~
