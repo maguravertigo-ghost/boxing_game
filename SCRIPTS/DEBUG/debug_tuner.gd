@@ -26,6 +26,9 @@ var selected:int = 0
 var focus_path:String = ""
 var is_open:bool = false
 
+var boxer:Rigid_Boxer_class
+var punch_bar:HBoxContainer
+
 var panel:Panel
 var title:Label
 var hint:Label
@@ -70,9 +73,23 @@ func build_frame() -> void:
 	hint.add_theme_font_size_override("font_size", 11)
 	panel.add_child(hint)
 
+	# --- кнопки живого боя: жмём и сразу чувствуем удар ---
+	punch_bar = HBoxContainer.new()
+	punch_bar.position = Vector2(8, 54)
+	punch_bar.size = Vector2(WIDTH - 16, 26)
+	panel.add_child(punch_bar)
+	for pair in [["CROSS", "_btn_cross"], ["JAB", "_btn_jab"], ["UPPERCUT L", "_btn_upper_l"],
+			["UPPERCUT R", "_btn_upper_r"], ["BLOCK", "_btn_block"], ["KO", "_btn_ko"]]:
+		var bttn:Button = Button.new()
+		bttn.text = pair[0]
+		bttn.custom_minimum_size = Vector2(84, 24)
+		bttn.add_theme_font_size_override("font_size", 11)
+		bttn.pressed.connect(Callable(self, pair[1]))
+		punch_bar.add_child(bttn)
+
 	scroll = ScrollContainer.new()
-	scroll.position = Vector2(8, 58)
-	scroll.size = Vector2(WIDTH - 16, 560)
+	scroll.position = Vector2(8, 86)
+	scroll.size = Vector2(WIDTH - 16, 530)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 
@@ -80,12 +97,40 @@ func build_frame() -> void:
 	vbox.size_flags_horizontal = Control.SIZE_FILL
 	scroll.add_child(vbox)
 
+# ========================================================== живой бой
+func _btn_cross() -> void:
+	if boxer != null:
+		boxer._start_cross()
+		boxer.boxer_state = Rigid_Boxer_class.S.CROSS
+
+func _btn_jab() -> void:
+	if boxer != null:
+		boxer._start_jab()
+		boxer.boxer_state = Rigid_Boxer_class.S.JAB
+
+func _btn_upper_l() -> void:
+	if boxer != null:
+		boxer._start_uppercut(Rigid_Boxer_class.LEFT_HAND)
+
+func _btn_upper_r() -> void:
+	if boxer != null:
+		boxer._start_uppercut(Rigid_Boxer_class.RIGHT_HAND)
+
+func _btn_block() -> void:
+	if boxer != null:
+		boxer._start_block()
+
+func _btn_ko() -> void:
+	if boxer != null:
+		boxer._start_KNOCKOUT()
+
 # ========================================================== список параметров
 ## Пересобрать список тюнинга под живого боксёра~
 func bind_boxer(param_boxer:Rigid_Boxer_class) -> void:
 	if param_boxer == null:
 		return
 	rows.clear()
+	boxer = param_boxer
 	var b:Rigid_Boxer_class = param_boxer
 
 	# --- АППЕРКОТ: вращение в плече, локоть ~110° ---
