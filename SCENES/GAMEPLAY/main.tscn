@@ -406,6 +406,7 @@
 [ext_resource type="PackedScene" uid="uid://dkx5m4g20pobf" path="res://SCENES/HUD/INTERFACE/BUTTONS_SET/all_switch_bttn.tscn" id="377_3axx5"]
 [ext_resource type="Script" uid="uid://bvryrnyy6ri1q" path="res://SCRIPTS/DEBUG/debug_process.gd" id="403_xhpln"]
 
+[ext_resource type="Script" path="res://SCRIPTS/HUD/COMPONENTS/version_label.gd" id="404_verlbl"]
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gdoq7"]
 bg_color = Color(0, 0, 0, 1)
 
@@ -5032,6 +5033,29 @@ autostart_timer = 5
 
 [node name="Settings_bttn" parent="HUD/MAIN_MENU" instance=ExtResource("175_fgekc")]
 layout_mode = 1
+
+[node name="Version_Label" type="Label" parent="HUD/MAIN_MENU"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -44.0
+offset_right = 160.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.65)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 15
+text = "v0.9.0"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("404_verlbl")
 
 [node name="LOGO" type="Control" parent="HUD/MAIN_MENU"]
 layout_mode = 1
