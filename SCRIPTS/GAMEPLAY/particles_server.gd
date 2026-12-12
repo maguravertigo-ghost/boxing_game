@@ -44,7 +44,9 @@ func _ready() -> void:
 	var angle_spread:float = deg_to_rad(70.0)
 	half_spread = angle_spread / 2.0
 	
-	particle_texture = particle_texture #G.TEX.sweat_n_blood
+	# если текстура не задана в сцене~ - берём из общего набора~
+	if particle_texture == null and G.TEX != null:
+		particle_texture = G.TEX.sweat_n_blood
 	
 	G.PARTICLES_SERVER = self # global link~
 
@@ -79,6 +81,9 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
+	# без текстуры~ рисовать нечего - защита от 'p_texture.is_null()'
+	if particle_texture == null:
+		return
 	# draw each particle~ as texture~
 	var draw_Color:Color
 	var _Koeff:float
