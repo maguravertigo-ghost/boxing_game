@@ -124,3 +124,206 @@
 | рефери + отсчёт + прогресс | `referee.gd`, `referee.tscn` | есть, логика вставания — проверить |
 | возврат в свой угол после KO | `S.TO_CORNER` | реализовано |
 | сдвиг тела назад от удара в тело | `HURT_Body()` | реализовано |
+
+---
+
+# Часть II. Карта проекта (по памяти автора + сверка с кодом)
+
+## 10. Запуск: сразу в матч или через интерфейс
+
+В коде сейчас **нет переключателя**. `game_manager.gd` инициализируется так:
+
+```gdscript
+Disable_ALL()            # прячет все HUD-экраны
+current_HUD = MAIN_MENU
+new_HUD = MAIN_MENU
+blackberry_state = BL.FADE_IN   # затемнение -> Operate_with_HUD() -> показывает MAIN_MENU
+```
+
+- **Старт через интерфейс** — так и работает: главное меню.
+- **Сразу в матч** — в `main.tscn` у кнопки `Fast_match_button` стоит `autostart_timer = 5`
+  (`zoom_bttn.gd` через 5 кадров `_process` эмитит `base_bttn_release`). То есть сейчас матч
+  запускается сам через ~5 секунд. Это и есть тот «переключатель запуска», только в виде таймера.
+  **Предложение:** завести в `project.godot` ключ `debug/start_state` (`menu` / `match`) и убрать
+  `autostart_timer`, чтобы запуск был явным и не мешал смотреть меню. Не делал без подтверждения.
+- **Управление левым / правым / обоими:** сейчас `Boxer_LEFT` слушает `FLAGS_P1_class`
+  (`flags_p1.gd`), `Boxer_RIGHT` — `FLAGS_AI_class` (`flags_ai.gd`). Оба класса читают
+  **одни и те же клавиши** (`ui_*` у P1, `W/A/S/D` у AI), поэтому:
+  - `A` одновременно = BLOCK у AI и `cross` в InputMap (не используется),
+  - `W/S/D` — то же самое для апперкота/джэба/кросса AI.
+  То есть «оба боксёра на клавишах» получается автоматически, если P1 тоже переключить на `W/A/S/D`.
+  Отдельного флага «кто управляется» нет — можно добавить.
+
+## 11. Режим ручной сборки анимаций (драг-маркеры)
+
+Это то, из-за чего переделывалась система маркеров. Сейчас в коде:
+
+- `SCENES/BOXER/rigid_boxer.tscn` — `Drag_Left_ARM`, `Drag_Right_ARM`, `Drag_HEAD`,
+  `Drag_Left_LEG`, `Drag_Right_LEG`, `Drag_BODY` (класс `Drag_Marker_class` / `Drag_Rotary_class` /
+  `Drag_Body_class`), все `visible = false`, `mouse_default_cursor_shape` убран из сцены.
+- **Новые** маркеры — `L_Arm_Marker`, `R_Arm_Marker`, `Head_Marker`, `L_Leg_Marker`, `R_Leg_Marker`,
+  `Body_Marker`, `Boxer_Marker` (`Drag_Marker_EX_class` / `Drag_Arm_IK_EX_class`,
+  `Drag_Head_EX` / `Drag_Leg_EX` / `Drag_Body_EX`), у них `debug_draw`, `debug_info`.
+- **Переключение:** `Q` (`debug_mode`) в `match_process.gd:343` → `G.Debug_flag = !G.Debug_flag`.
+  При включении: боксёр уходит в `S.OFF`, контроллеры в `to_OFF()`, маркеры становятся видимыми
+  (`Marker_link.visible`, `Marker_link.debug_draw`).
+- **Отрисовка векторов/ИК:** `_draw()` в `drag_arm_IK_ex.gd` (жёлтые линии плечо-локоть-кулак,
+  зелёная линия цели), `drag_marker.gd` (крест, линии), `body_solver.gd` / `head_solver.gd`
+  (зелёный/красный вектор-цель и границы).
+- **Снятие координат/углов/магнитуд:** `Drag_Arm_IK_EX_class` держит `magnitude` + `Vector_angle`
+  (в пространстве BODY от узла ARM). Это и есть источник всех `vec_*` в `arm_controller.gd`.
+  Снятая таблица — в `tests/dbg_poses2.gd` (см. ниже).
+- **Копирование в буфер:** в `Debug_HUD` есть `Copy_Marker_bttn`, `Copy_ALL_bttn`, `Reset_Marker_bttn`
+  и `Clipboard_bttn`.
+- `O` / `P` (`debug_process_on` / `debug_process_off`) — окно визуализации процесса
+  (`debug_process.gd`, `DEBUG PROCESS VISUALISATION`).
+
+### Таблица поз (актуальная, `magnitude, angle_rad`)
+```
+L: base (95.9527,-0.360616)  block (69.5128,-0.920477)  swing (57.8207, 0.037071)
+   release (177.2951,-0.305497)  stun (123.8907, 1.125779)
+   windup_up (60.0, 1.658063)  release_up (172.0,-0.610865)
+R: base (65.6845,-0.166052)  block (56.3202,-0.596865)  swing (46.4692, 0.4011)
+   release (211.6225,-0.132018)  stun (146.3681, 1.39084)
+   windup_up (56.0, 1.570796)  release_up (162.0,-0.523599)
+```
+Кулаки в пространстве BODY: base L(115.78,-125.86) R(55.72,-112.52) · block L(68.09,-147.32)
+R(37.58,-133.76) · swing L(83.78,-89.86) R(33.41,-83.08) · release L(195.09,-145.32)
+R(188.23,-127.32) · radial L(74.61,-188.32) R(58.24,-204.98) · stun L(79.33,19.82) R(15.55,42.77).
+
+## 12. Управление (фактическая раскладка)
+
+`project.godot` InputMap:
+
+| action | клавиша | где читается |
+|---|---|---|
+| `cross` | A | **нигде** (мёртвое) |
+| `jab` | S | **нигде** (мёртвое) |
+| `uppercut` | D | **нигде** (мёртвое) |
+| `block` | F (4194325) | **нигде** (мёртвое) |
+| `ui_left/right/up/down` | стрелки (встроенные) | `flags_p1.gd` — блок / кросс / джэб / апперкот |
+| `W_action/S_action/A_action/D_action` | W S A D | `flags_ai.gd` — апперкот / джэб / блок / кросс |
+| `debug_mode` | Q | `match_process.gd` — вкл/выкл маркеры |
+| `knockout` | R | KO-тест |
+| `test` | Space | старт/продолжить, пропуск между раундами |
+| `tap_back` | T | тап по канатам |
+| `test_HP` | G | тест HP |
+| `pause_switch` | H | пауза |
+| `debug_process_on/off` | O / P | окно визуализации процесса |
+
+**Итог:** человек управляет левым боксёром **стрелками**, а не A/S/D/F. Правый боксёр слушает
+W/A/S/D, т.е. тоже живой — отсюда и «оба на клавишах». Это стоит привести к одной явной схеме.
+
+## 13. Цикл карьеры (что есть в HUD)
+
+`game_manager.gd` — `enum HS{ LOADING, MAIN_MENU, CAREER_START, SETTINGS, HALL_OF_FAME,
+CHOOSE_FIGHTER, CHOOSE_TRAINER, MANAGER_ROOM, RATING_ROOM, TRAINING_ROOM, DRESS_ROOM, MATCH_ROOM, OFF }`
+
+`HUD_STACK_ARR` (индекс = `HS - 1`):
+1. `MAIN_MENU` — Career / Fast match / Settings
+2. `CAREER_START` — New / Continue, Novice / Pro, Retire, Hall of Fame
+3. `SETTINGS`
+4. `HALL_OF_FAME`
+5. `CHOOSE_FIGHTER` — выбор бойца
+6. `CHOOSE_TRAINER` — найм тренера
+7. `MANAGER_ROOM` — менеджер (реплики)
+8. `RATING_ROOM` — рейтинг, выбор соперника, Training, Go Home
+9. `TRAINING_ROOM` — распределение очков (Health / Power / Chin / Recovery) + Dress Room
+10. `DRESS_ROOM` — gloves / pants / shoes
+
+Переходы (из `HUD_Switch(...)`): `RATING_ROOM → MATCH_ROOM` (бой), `TRAINING_ROOM ↔ DRESS_ROOM`,
+`CHOOSE_FIGHTER → CHOOSE_TRAINER → MANAGER_ROOM → RATING_ROOM`, после боя
+`MATCH_PROCESS → MANAGER_ROOM` (career) или `MAIN_MENU` (one fight).
+
+**Дыра:** в сцене есть нода `HUD/AFTER_MATCH_ROOM`, но её нет в `enum HS` и в `HUD_STACK_ARR` —
+экран «после матча» (где должны быть реплики менеджера) не подключён.
+
+## 14. Рейтинг — что уже есть и чего нет
+
+`SCRIPTS/GAMEPLAY/rating_system.gd` (`Rating_System_class`) — **написано прилично**:
+
+- `generate_rating()` — берёт всех не-hiddен боксёров, сортирует по
+  `score = strength*1.5 + health*1.2 + chin*1.0 + recovery*0.8` со случайным разбросом ±8 %,
+  назначает `rating_points` (чемпион 100+2, дальше 98, 97, …).
+- `get_player_position()`, `get_champion()`, `is_player_champion()`.
+- `can_challenge(player_pos, opponent_pos)` — нельзя вызвать того, кто выше или равен тебе,
+  максимум 5 позиций вверх, разница в силе не больше 20 %.
+- `get_available_opponents(player_pos)` — список доступных.
+- `update_rating_after_fight(player_won, player_pos, opponent_pos)` — сдвиг строк вверх/вниз.
+- `_recalc_points()`.
+
+Чего нет:
+- **Никто не вызывает `update_rating_after_fight()`** — результат боя в рейтинг не попадает.
+  `CAREER.RANKINGS_ARR` заполняется один раз при старте карьеры (`player_data.gd:198`) и больше
+  не обновляется.
+- **`player_index` ненадёжен**: в `generate_rating()` он ищется по `path_name`, а в `player_data.gd`
+  боец-игрок сначала **удаляется** из массива (`remove_at(self_index)`) и добавляется в конец —
+  так что игрок может вообще не найтись в `rating_indexes`.
+- **Чемпионат не моделируется**: остальные боксёры между собой не бьются, их очки меняются только
+  вручную. Чтобы получился «чемпионат», нужен симулятор туров: раз в раунд карьеры случайно
+  спаривать пары по правилам и обновлять рейтинг без участия игрока (тогда игрок буквально
+  поднимается по таблице).
+
+## 15. ИИ — что есть
+
+`FLAGS_AI_class` — **это не ИИ**, это второй пульт: `_process` просто читает `W/A/S/D` и ставит
+флаги. Настоящей логики противника нет: нет оценки дистанции, нет реакции на удар, нет выбора удара.
+
+Что уже лежит и может стать основой ИИ:
+- `match_process.gd` считает `dist_value = R.x - L.x` и `dist_value_MIN = 200` (клинч-дистанция).
+- `Rigid_Boxer_class` знает `Stamina`, `Balance`, `boxer_state`, позиции кулаков
+  (`L_Arm_Marker`, `R_Arm_Marker`), HP противника (`HP_BAR.Real_HP`).
+- `boxer_data.strength/health/chin/recovery` — отсюда можно считать «класс» противника для баланса.
+
+## 16. Баланс — где упирается
+
+Все параметры уже разбросаны по коду и легко собираются в одну таблицу:
+
+| параметр | где | значение |
+|---|---|---|
+| `Cross_cost / Jab_cost / Uppercut_cost` | `rigid_boxer.gd:51-53` | 0.05 / 0.075 / 0.12 |
+| `Block_cost` | `rigid_boxer.gd:55` | 0.020 (не используется) |
+| `HP_multiplyer / STR / CHN / REC` | `Init_Boxer()` | `stat / 100` |
+| `recovery_Stamina / recovery_Balance` | `Init_Boxer()` | `0.001 + recovery/10000` |
+| `MIN_Stamina = 0.5`, `MIN_Balance = 0.15` | `rigid_boxer.gd` | |
+| `Balance_DMG = Uppercut_cost + STR + 0.35` | `Deal_Damage()` | одна формула на все удары |
+| `Deal_Damage(5)` | `Hit_Head()` | урон HP фиксированный, не зависит от удара |
+| `damage 12 частиц` | `Deal_Damage()` | эффект |
+| `dist_value_MIN = 200` | `match_process.gd:56` | клинч |
+
+Главная проблема баланса: **урон HP одинаковый (5) для кросса, джэба и апперкота**, а разница
+только в `Balance_DMG` (стане). То есть «кросс — минимальный урон, апперкот — максимальный»
+сейчас не выражено. Это первое, что стоит развести.
+
+## 17. Графика боксёра
+
+- Слои: `BOXER/BODY/{Body_spr (*SH), HEAD/Head_spr, L_ARM/, R_ARM/, L_LEG/, R_LEG/}`,
+  внутри — плечо → предплечье → кулак (`*_shoulder_sprite2d (*SH)`, `*_forearm_sprite2d (*SH)`,
+  `L_FIST`/`R_FIST`), плюс оверлеи `Body_tatoo`, `Pants_overlay`, `*_Gloves_overlay`, `*_Shoes_overlay`.
+- Цвета/декали: `skin_colorizer.gd`, `gloves_colorizer.gd`, `pants_colorizer.gd`, `shoes_colorizer.gd`
+  (`colorizer_base.gd` — база), в `rigid_boxer.tscn` нода `SKIN_COLORIZER`.
+- `Alpha_GROUP_ARR` — 19 спрайтов, которым рулят альфу (прозрачность при KO/уходе с ринга).
+- `Z_PARTS_ARR` — 6 частей для сортировки по Z (`FIX_z_indexes()`), `Cross_ARR` — 8 «крестов»
+  (HUD-прицелы на частях).
+- `boxer_data.gd` — десятки `@export ComposedTexture2D`: `head_0..3`, `tatto_*`, `custom_R_glove`,
+  `Bio_Screen`, `Bio_Icon`.
+
+## 18. Реплики (тренер / менеджер)
+
+`SCRIPTS/GAMEPLAY/speech_generator.gd` (`SPEECH_GENERATOR_class`) + `npc_hud.gd`.
+
+- Разделитель строк в реплике — `*` (одна строка = одна из 5 строк балуна `STR_0..STR_4`).
+- `Manager_generate_speech()` — «до/после матча», смотрит на `CAREER.MATCHES_TOTAL`.
+- `Trainer_generate_speech(HUD)` — отдельные ветки для `RATING_ROOM` / `TRAINING_ROOM` / `MATCH_ROOM`,
+  внутри заготовлены реакции на счёт раунда 10-9 / 10-8 / 10-7 / 9-10 / 8-10 / 7-10.
+- Механика показа: балун выезжает снизу (`Baloon_base_pos → Baloon_low_pos`), тренер выезжает
+  снизу (`TS.APPEAR_BOTTOM`), `NPC_Ready` / `NPC_Hidden` — сигналы для HUD.
+- `Reposition_NPC_HUD(left_corner)` — переставляет NPC в `Marker_Trainer_L` (левый нижний угол)
+  или `Marker_Trainer_cx` (центр).
+
+Чего нет:
+- В `MATCH_ROOM` тренер **не вызывается вообще** — в `match_process.gd` нет ни `Charge_Speech`,
+  ни `Show_Trainer`; `G.NPC_HUD` в матче принудительно `Disabled()`. То есть «реплики в перерывах
+  между раундами в левом нижнем углу» не подключены, хотя весь механизм под них готов.
+- `round_score_difference` и `total_score_difference` в `Trainer_generate_speech(MATCH_ROOM)`
+  объявлены и **всегда 0** — их никто не заполняет из `Scores`.
