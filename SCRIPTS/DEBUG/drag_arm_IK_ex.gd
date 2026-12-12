@@ -22,7 +22,9 @@ var jitter_Koeff_dir: float = MAX
 var jitter_base_angle: float = 0.0
 var jitter_angle_MIN: float = 0.0
 var jitter_angle_MAX: float = 0.0
-var jitter_angle_offset: float = deg_to_rad(1.5)
+var jitter_angle_offset: float = deg_to_rad(2.5)
+var jitter_angle_offset_base: float = deg_to_rad(2.5)
+var jitter_decay: float = 0.72 # пружинистое затухание~
 var jitter_counter: int = 0
 var jitter_counter_MAX: int = 6
 
@@ -92,16 +94,30 @@ func _process(_delta:float) -> void:
 			drag_Marker_process()
 
 # utils~
-func _reset_Marker(param_magnitude:float = MAX, param_Vector_angle:float = MIN) -> void:
-	Vector_angle = MIN
-	if param_magnitude == MAX:
+## Instantly place the marker to (magnitude, angle). angle is in RADIANS, BODY space.
+## param_magnitude < 0 (MIN) - use full arm length~
+func _reset_Marker(param_magnitude:float = -1.0, param_Vector_angle:float = MIN) -> void:
+	_interp_Koeff = MAX
+	is_interpolating = false
+	interpolation_state = IS.NONE
+	is_active = true
+	
+	Vector_angle = param_Vector_angle
+	if param_magnitude < MIN:
 		magnitude = max_len
 	else:
-		magnitude = param_magnitude
+		magnitude = clampf(param_magnitude, abs(Length_Shoulder - Length_Forearm) + 0.1, max_len)
 	self.position = get_self_position_by_vec_angle_and_magnitude()
 	solve_2bone_ik()
 	
 	queue_redraw()
+
+## Same as _reset_Marker but without IK~ used only to keep marker in sync with
+## a pose that was solved already (drag mode / interpolation)
+func _sync_vec_from_position() -> void:
+	var angle_to_shoulder:float = body_node.position.angle_to_point(self.position)
+	Vector_angle = angle_to_shoulder
+	magnitude = self.position.distance_to(body_node.position)
 
 func _solve_self() -> void:
 	solve_2bone_ik()
@@ -225,6 +241,7 @@ func set_IK_jitter(param_speed:float, param_multiplyer:int = NONE) -> void:
 	
 	jitter_counter = 0
 	jitter_Koeff_dir = -1.0
+	jitter_angle_offset = jitter_angle_offset_base # reset decay~
 	
 	jitter_base_angle = Forearm_node.rotation
 	jitter_angle_MIN = jitter_base_angle - jitter_angle_offset
@@ -327,6 +344,7 @@ func process_interpolation() -> bool:
 				# check angle~ if we are in the middle~
 				if Forearm_node.rotation == jitter_base_angle: # we are in the middle~
 					jitter_counter += 1
+					jitter_angle_offset *= jitter_decay # spring - each swing is weaker~
 					if jitter_counter == jitter_counter_MAX:
 						# stop jitter~
 						state_is_done()

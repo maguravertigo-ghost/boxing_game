@@ -226,6 +226,8 @@ var Shadow_base_scale_factor:float
 var shadow_texture_width:float 
 # Базовый видимый размер (для масштаба 3.0)
 var base_visible_width: float
+var BODY_base_pos:Vector2 = Vector2.ZERO
+
 @export var Marker_Head_top:Marker2D
 @export var Marker_Body_bottom:Marker2D
 
@@ -490,21 +492,28 @@ func _ready() -> void:
 	base_visible_width = shadow_texture_width * Shadow_base_scale.x
 	Shadow_base_scale_factor = Shadow_base_scale.x / 10.0
 	
-	# reinit ARM Conrollers` debug~
-	L_ARM_Controller.vec_base = Vector2(112.47046661377, -0.08902979642153)
-	L_ARM_Controller.vec_swing_cross = Vector2(65.9488754272461, 0.16757912933826)
-	L_ARM_Controller.vec_release_cross = Vector2(189.288955688477, -0.18597264587879)
+	# arm controllers~ links, sides and poses~ (source of truth - arm_controller.gd)
+	L_ARM_Controller.arm_side = ARM_Controller_class.SIDE_LEFT
+	R_ARM_Controller.arm_side = ARM_Controller_class.SIDE_RIGHT
 	
-	R_ARM_Controller.vec_base = Vector2(95.3070831298828, 0.1051174774766)
-	R_ARM_Controller.vec_swing_cross = Vector2(64.2282867431641, 0.63309115171432)
-	R_ARM_Controller.vec_release_cross = Vector2(198.691543579102, -0.09577195346355)
+	L_ARM_Controller.target_Arm = L_Arm_Marker
+	R_ARM_Controller.target_Arm = R_Arm_Marker
+	
+	# hands are in base stance after ready~ (re-solve once, arm lengths are known now)
+	L_ARM_Controller.to_base()
+	R_ARM_Controller.to_base()
 	
 # end of ready~
 
 func Mouse_event_setup() -> void:
-	#var new_catcher:Control = Control.new()
+	# Mouse_event_catcher is optional~ debug the markers in sandbox only~
+	if Mouse_event_catcher == null:
+		for Marker_link:Drag_Marker_EX_class in Markers_ARR:
+			Marker_link.is_active = false # no drag without the catcher~
+		return
+	
 	for Marker_link:Drag_Marker_EX_class in Markers_ARR:
-		Marker_link.Mouse_event_catcher = Mouse_event_catcher #(new_catcher as Mouse_Event_Catcher_class)#
+		Marker_link.Mouse_event_catcher = Mouse_event_catcher
 		Marker_link.drag_state = Drag_Marker_EX_class.CATCH
 	
 	Mouse_event_catcher.mouse_default_cursor_shape = Control.CURSOR_ARROW
@@ -634,29 +643,31 @@ func _process(delta: float) -> void:
 				return
 		
 		S.BLOCK:
-			Block_delay -= 1
-			if Block_delay == 0:
+			# держим блок пока клавиша зажата~
+			if not FLAGS.BLOCK:
 				boxer_state = S.BLOCK_OUT
 		
 		S.BLOCK_OUT:
-			if L_hand_state == HS.OFF and R_hand_state == HS.OFF:
-				BLOCK_is_enabled = false
-				
-				if FLAGS.BLOCK:
-					BLOCK_is_enabled = true
-				
-				if not BLOCK_is_enabled:
-					_stop_block()
-					
-					Area_Switch(Area_BLOCK, false)
-					boxer_state = S.OFF
+			BLOCK_is_enabled = false
+			
+			if FLAGS.BLOCK: # снова зажали - остаёмся в блоке~
+				BLOCK_is_enabled = true
+				boxer_state = S.BLOCK
+				Block_delay = Block_delay_MAX
+				return
+			
+			# отпустили - обе руки возвращаются в стойку~
+			_stop_block()
+			Area_Switch(Area_BLOCK, false)
+			boxer_state = S.OFF
 		
 		S.OFF:
-			if target_L_ARM.is_interpolating == false:
-				if target_R_ARM.is_interpolating == false:
-					#L_hand_state = HS.BASE
-					#R_hand_state = HS.BASE
-					boxer_state = S.MAIN
+			# нокаутированный боксёр остаётся лежать~
+			if knockout_state != HS_KNOCKOUT.OFF or body_state == HS_BODY.KNOCKOUT:
+				return
+			# ждём пока руки вернутся в базу~
+			if not L_ARM_Controller.is_punching() and not R_ARM_Controller.is_punching():
+				boxer_state = S.MAIN
 		
 		S.GET_BACK:
 			
@@ -715,15 +726,18 @@ func _process(delta: float) -> void:
 		_update_debug()
 
 func return_Hands() -> void:
-	target_L_ARM.set_interpolation(target_L_ARM.position, LA_base, back_limb_anim_speed, MAX, Drag_Marker_class.EXP)
-	L_hand_state = HS.GET_BACK
-	target_R_ARM.set_interpolation(target_R_ARM.position, RA_base, back_limb_anim_speed, MAX, Drag_Marker_class.EXP)
-	R_hand_state = HS.GET_BACK
+	L_ARM_Controller.to_BASE(back_limb_anim_speed, MAX)
+	R_ARM_Controller.to_BASE(back_limb_anim_speed, MAX)
 	
 
 # === БАЗОВАЯ СТОЙКА ===
 func base_stance() -> void:
+	if L_Arm_Marker == null or R_Arm_Marker == null:
+		return
+	if L_Arm_Marker.max_len <= 0.0 or R_Arm_Marker.max_len <= 0.0:
+		return # arm lengths are not measured yet~ (no first frame)
 	# body~
+	BODY_base_pos = Body_Marker.body_node.position
 	Body_Marker._reset_Marker() # to zero angle~
 	# reset Body pos~
 	Boxer_Marker.body_node.position = Vector2.ZERO
@@ -766,243 +780,71 @@ func Area_Switch(param_Area:Area_Sensor_class, param_active:bool) -> void:
 func _start_cross() -> void:
 	in_punch_state_now = S.CROSS
 	# Левая рука в замах, правая в блок
-	# LA - swing~
-	#param_start_pos = target_L_ARM.position
-	#param_final_pos = LA_swing_cross
-	#target_L_ARM.set_interpolation(param_start_pos, param_final_pos, cross_swing_anim_speed * Stamina, MAX, Drag_Marker_class.EXP)
-	## RA - to block
-	#param_start_pos = target_R_ARM.position
-	#param_final_pos = RA_block
-	#target_R_ARM.set_interpolation(param_start_pos, param_final_pos, to_block_anim_speed * Stamina, MAX)
-	## set state~
-	#L_hand_state = HS.SWING
-	#R_hand_state = HS.BLOCK
-	
-	
-	L_ARM_Controller.to_SWING(cross_swing_anim_speed , Stamina)
-	R_ARM_Controller.to_BLOCK(to_block_anim_speed , Stamina)
+	L_ARM_Controller.to_SWING(cross_swing_anim_speed, Stamina)
+	R_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina)
 
 func _start_jab() -> void:
 	in_punch_state_now = S.JAB
-	# Левая рука в замах, правая в блок
-	# RA - swing~
-	param_start_pos = target_R_ARM.position
-	param_final_pos = RA_swing_jab
-	target_R_ARM.set_interpolation(param_start_pos, param_final_pos, jab_swing_anim_speed * Stamina, MAX, Drag_Marker_class.EXP)
-	# LA - to block
-	param_start_pos = target_L_ARM.position
-	param_final_pos = LA_block
-	target_L_ARM.set_interpolation(param_start_pos, param_final_pos, to_block_anim_speed * Stamina, MAX)
-	# set state~
-	R_hand_state = HS.SWING
-	L_hand_state = HS.BLOCK
+	# Правая рука в замах, левая в блок
+	R_ARM_Controller.to_SWING(jab_swing_anim_speed, Stamina)
+	L_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina)
 
 func _start_block() -> void:
 	BLOCK_is_enabled = true
 	boxer_state = S.BLOCK
-	
+
 	Block_delay = Block_delay_MAX
-	
+
 	if PHYSICS.is_grounded:
 		PHYSICS.apply_impulse_custom(Vector2(-320 * Boxer_side, -PHYSICS.jump_force))
-	
-	target_L_ARM.set_interpolation(target_L_ARM.position, LA_block, to_block_anim_speed * Stamina, MAX)
-	target_R_ARM.set_interpolation(target_R_ARM.position, RA_block, to_block_anim_speed * Stamina, MAX)
-	L_hand_state = HS.BLOCK
-	R_hand_state = HS.BLOCK
-	
+
+	move_limb_to_block()
+
 	Area_Switch(Area_BLOCK, true)
 
+## обе руки - в блок~
+func move_limb_to_block() -> void:
+	L_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina)
+	R_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina)
+
 func _stop_block() -> void:
-	target_L_ARM.set_interpolation(target_L_ARM.position, LA_base, back_limb_anim_speed * Stamina, MAX)
-	target_R_ARM.set_interpolation(target_R_ARM.position, RA_base, back_limb_anim_speed * Stamina, MAX)
-	L_hand_state = HS.OFF
-	R_hand_state = HS.OFF
+	# отпустили блок - обе руки возвращаются в стойку~
+	L_ARM_Controller.to_BASE(back_limb_anim_speed, Stamina)
+	R_ARM_Controller.to_BASE(back_limb_anim_speed, Stamina)
 
 func _start_uppercut(hand: int) -> void:
 	in_punch_state_now = S.UPPERCUT
-	if hand == LEFT_HAND:
-		target_L_ARM.set_interpolation(target_L_ARM.position, LA_windup_uppercut, uppercut_swing_anim_speed * Stamina, MAX)
-		L_hand_state = HS.UPPERCUT
-		target_R_ARM.set_interpolation(target_R_ARM.position, RA_block, to_block_anim_speed * Stamina, MAX) # RA to block
-		R_hand_state = HS.BLOCK
-	else:
-		target_R_ARM.set_interpolation(target_R_ARM.position, RA_windup_uppercut, uppercut_swing_anim_speed * Stamina, MAX)
-		R_hand_state = HS.UPPERCUT
-		target_L_ARM.set_interpolation(target_L_ARM.position, LA_block, to_block_anim_speed * Stamina, MAX) # LA to block
-		L_hand_state = HS.BLOCK
-	
 	boxer_state = S.UPPERCUT
+	if hand == LEFT_HAND:
+		R_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina) # RA to block
+		L_ARM_Controller.to_WINDUP_UPPERCUT(uppercut_swing_anim_speed, Stamina)
+	else:
+		L_ARM_Controller.to_BLOCK(to_block_anim_speed, Stamina) # LA to block
+		R_ARM_Controller.to_WINDUP_UPPERCUT(uppercut_swing_anim_speed, Stamina)
 
 # === ОБНОВЛЕНИЕ РУК ===
+# вся анимация рук живёт в ARM_Controller_class~
+# здесь только ждём завершения удара - что бы вернуть boxer_state в S.MAIN
 func _update_hands() -> void:
-	return
-	# === ЛЕВАЯ РУКА ===
-	match L_hand_state:
-		HS.BASE:
-			pass
-		
-		HS.SWING:  # Замах для кросса
-			if target_L_ARM.is_interpolating == false:
-				# animation: HS.SWING is done~ 
-				param_start_pos = target_L_ARM.position
-				# LA_release_cross + rnd offset angle
-				param_final_pos = calculate_final_arm_angle(LA_release_cross, target_L_ARM.body_node_local_pos)
-				target_L_ARM.set_interpolation(param_start_pos, param_final_pos, cross_release_anim_speed * Stamina, MAX, Drag_Marker_class.KOEFF)
-				
-				PHYSICS.apply_impulse_custom(Vector2(300 * Boxer_side, -50)) # dash forward~
-				
-				Area_Switch(Area_L_ARM, true)
-				
-				change_Stamina(-Cross_cost)
-				L_hand_state = HS.RELEASE # next state~
-		
-		HS.RELEASE:  # Выброс
-			if target_L_ARM.is_interpolating == false:
-				jitter_delay = jitter_delay_MAX
-				#var body_node_pos:Vector2 = target_L_ARM.body_node_local_pos
-				jitter_base_angle = target_L_ARM.Vector_angle# body_node_pos.angle_to_point(target_L_ARM.position)
-				
-				L_hand_state = HS.JITTER
-		
-		HS.JITTER:  # Подергивание
-			if jitter_delay > 0:
-				if jitter_delay > jitter_delay_CUT:
-					var random_jitter_angle_offset:float = randf_range(jitter_MIN_angle, jitter_MAX_angle)
-					target_L_ARM._rotate_to_angle(jitter_base_angle + random_jitter_angle_offset)
-				
-				jitter_delay -= 1
-			else:
-				# return to jitter_base_angle~
-				target_L_ARM._rotate_to_angle(jitter_base_angle)
-				
-				param_start_pos = target_L_ARM.position
-				param_final_pos = LA_base
-				target_L_ARM.set_interpolation(param_start_pos, param_final_pos, back_limb_anim_speed * Stamina, MAX)
-				
-				Area_Switch(Area_L_ARM, false)
-				
-				L_hand_state = HS.GET_BACK
-		
-		HS.GET_BACK:
-			if target_L_ARM.is_interpolating == false:
-				
-				L_hand_state = HS.OFF
-				#move_to_base(target_R_ARM)
-				boxer_state = S.OFF
-		
-		HS.BLOCK:
-			if target_L_ARM.is_interpolating == false:
-				
-				L_hand_state = HS.OFF
-		
-		HS.UPPERCUT:  # Замах для апперкота
-			if target_L_ARM.is_interpolating == false:
-				PHYSICS.apply_impulse_custom(Vector2(380 * Boxer_side, -PHYSICS.jump_uppercut))
-				
-				var start_angle:float = target_L_ARM.Vector_angle
-				var final_angle:float = start_angle - L_ARM_uppercut_angle # = deg_to_rad(125.0)
-				target_L_ARM.set_radial_interpolation(final_angle, uppercut_release_anim_speed * Stamina, MAX, Drag_Marker_class.NONE)
-				
-				Area_Switch(Area_L_ARM, true)
-				
-				change_Stamina(-Uppercut_cost)
-				L_hand_state = HS.RADIAL
-		
-		HS.RADIAL:  # Выброс апперкота
-			#prints("target_L_ARM.Vector_angle = ", (target_L_ARM.Vector_angle))
-			if target_L_ARM.is_interpolating == false:
-				jitter_delay = jitter_delay_MAX
-				var body_node_pos:Vector2 = target_L_ARM.body_node_local_pos
-				jitter_base_angle = body_node_pos.angle_to_point(target_L_ARM.position)
-				
-				L_hand_state = HS.JITTER
-		
-		HS.OFF:
-			pass
-	
-	# === ПРАВАЯ РУКА ===
-	match R_hand_state:
-		HS.BASE:
-			pass
-		
-		HS.SWING:  # Замах для джеба
-			if target_R_ARM.is_interpolating == false: # motion is ended~
-				# animation: HS.SWING is done~ 
-				param_start_pos = target_R_ARM.position
-				# RA_release_jab + rnd offset angle
-				param_final_pos = calculate_final_arm_angle(RA_release_jab, target_R_ARM.body_node_local_pos)
-				target_R_ARM.set_interpolation(param_start_pos, param_final_pos, jab_release_anim_speed * Stamina, MAX, Drag_Marker_class.KOEFF) #Drag_Marker_class.KOEFF
-				
-				PHYSICS.apply_impulse_custom(Vector2(380 * Boxer_side, -50)) # dash forward~
-				
-				Area_Switch(Area_R_ARM, true)
-				
-				change_Stamina(-Jab_cost)
-				R_hand_state = HS.RELEASE # next state~
-		
-		HS.RELEASE:  # Выброс
-			if target_R_ARM.is_interpolating == false: # motion is ended~
-				jitter_delay = jitter_delay_MAX
-				var body_node_pos:Vector2 = target_R_ARM.body_node_local_pos
-				jitter_base_angle = body_node_pos.angle_to_point(target_R_ARM.position)
-				
-				R_hand_state = HS.JITTER
-		
-		HS.JITTER:  # Подергивание
-			if jitter_delay > 0:
-				if jitter_delay > jitter_delay_CUT:
-					var random_jitter_angle_offset:float = randf_range(jitter_MIN_angle, jitter_MAX_angle)
-					target_R_ARM._rotate_to_angle(jitter_base_angle + random_jitter_angle_offset)
-				
-				jitter_delay -= 1
-			else:
-				# return to jitter_base_angle~
-				target_R_ARM._rotate_to_angle(jitter_base_angle)
-				
-				param_start_pos = target_R_ARM.position
-				param_final_pos = RA_base
-				target_R_ARM.set_interpolation(param_start_pos, param_final_pos, back_limb_anim_speed * Stamina, MAX)
-				
-				Area_Switch(Area_R_ARM, false)
-				
-				R_hand_state = HS.GET_BACK
-		
-		HS.GET_BACK:
-			if target_R_ARM.is_interpolating == false: # motion is ended~
-				
-				R_hand_state = HS.OFF
-				#move_to_base(target_L_ARM)
-				boxer_state = S.OFF
-		
-		HS.BLOCK:
-			if target_R_ARM.is_interpolating == false: # motion is ended~
-				
-				R_hand_state = HS.OFF
-		
-		HS.UPPERCUT:
-			if target_R_ARM.is_interpolating == false: # motion is ended~
-				PHYSICS.apply_impulse_custom(Vector2(380 * Boxer_side, -PHYSICS.jump_uppercut))
-				
-				var start_angle:float = target_R_ARM.Vector_angle
-				var final_angle:float = start_angle - R_ARM_uppercut_angle
-				target_R_ARM.set_radial_interpolation(final_angle, uppercut_release_anim_speed * Stamina, MAX, Drag_Marker_class.EXP)
-				
-				Area_Switch(Area_R_ARM, true)
-				
-				change_Stamina(-Uppercut_cost)
-				R_hand_state = HS.RADIAL
-		
-		HS.RADIAL:  # Выброс апперкота
-			if target_R_ARM.is_interpolating == false:
-				jitter_delay = jitter_delay_MAX
-				var body_node_pos:Vector2 = target_R_ARM.body_node_local_pos
-				jitter_base_angle = body_node_pos.angle_to_point(target_R_ARM.position)
-				
-				R_hand_state = HS.JITTER
-		
-		HS.OFF:
-			pass
+	if boxer_state == S.CROSS or boxer_state == S.JAB or boxer_state == S.UPPERCUT:
+		if not L_ARM_Controller.is_punching() and not R_ARM_Controller.is_punching():
+			# удар закончился - вторая рука возвращается из блока в стойку~
+			_release_block_hands()
+			boxer_state = S.MAIN
+			in_punch_state_now = NONE
+
+## рука, которая держала блок (вторая при ударе) - возвращается в стойку~
+func _release_block_hands() -> void:
+	if L_ARM_Controller.arm_state == HS.BLOCK:
+		L_ARM_Controller.to_BASE(back_limb_anim_speed, MAX)
+	if R_ARM_Controller.arm_state == HS.BLOCK:
+		R_ARM_Controller.to_BASE(back_limb_anim_speed, MAX)
+
+## прервать удар (например удар поймали в блок) - рука дрожит и уходит в базу~
+func interrupt_punch(param_is_left:bool) -> void:
+	var arm_link:ARM_Controller_class = L_ARM_Controller if param_is_left else R_ARM_Controller
+	arm_link._interrupt()
+	arm_link.to_JITTER(0.5)
 
 # === ОБНОВЛЕНИЕ ТЕЛА ===
 func _update_body() -> void:
@@ -1013,7 +855,7 @@ func _update_body() -> void:
 			body_Koeff += body_speed * body_Koeff_dir
 			body_Koeff = clampf(body_Koeff, MIN, MAX)
 			var body_angle: float = lerpf(body_MIN_angle, body_MAX_angle, body_Koeff)
-			target_Body._rotate_to_angle(body_angle)
+			Body_Marker._reset_Marker(body_angle)
 			
 			if body_Koeff == MIN or body_Koeff == MAX:
 				body_Koeff_dir *= -1
@@ -1025,7 +867,7 @@ func _update_body() -> void:
 			body_Koeff += body_speed * 2.0
 			body_Koeff = clampf(body_Koeff, MIN, MAX)
 			var body_angle: float = lerpf(body_current_angle, body_base_angle, body_Koeff)
-			target_Body._rotate_to_angle(body_angle)
+			Body_Marker._reset_Marker(body_angle)
 			
 			if body_Koeff == MAX:
 				body_state = HS_BODY.BASE
@@ -1088,20 +930,11 @@ func Hit_Block(param_Sensor:Area_Sensor_class) -> void:
 			if boxer_state == S.BLOCK_OUT:
 				PHYSICS.apply_impulse_custom(Vector2(-80 * Boxer_side, -80.0))
 				
-				# stop oppnent's hand~
+				# stop oppnent's hand~ hand jitters and goes to base~
 				var other_Boxer_link:Rigid_Boxer_class = param_Sensor.Boxer_link
-				#if other_Boxer_link.boxer_state == S.UPPERCUT:
-				if param_Sensor.arm_type == G.ARM.LEFT:
-					other_Boxer_link.L_hand_state = HS.JITTER
-					other_Boxer_link.target_L_ARM.is_interpolating = false
-					other_Boxer_link.jitter_delay = 0
-					other_Boxer_link.jitter_base_angle = other_Boxer_link.target_L_ARM.Vector_angle
-				else:
-					other_Boxer_link.R_hand_state = HS.JITTER
-					other_Boxer_link.target_R_ARM.is_interpolating = false
-					jitter_delay = 0
-					other_Boxer_link.jitter_delay = 0
-					other_Boxer_link.jitter_base_angle = other_Boxer_link.target_R_ARM.Vector_angle
+				var arm_is_left:bool = param_Sensor.arm_type == G.ARM.LEFT
+				other_Boxer_link.interrupt_punch(arm_is_left)
+				other_Boxer_link.in_punch_state_now = NONE
 				
 				#Area_BLOCK.HOT_spot.size = Vector2.ZERO #.x = 0.01
 				Area_BLOCK.HOT_spot.disabled = true
@@ -1204,18 +1037,21 @@ func STUN_event() -> void:
 	boxer_state = S.STUN
 	
 	body_state = HS_BODY.STUN
-	# LA - stun
-	param_start_pos = target_L_ARM.position
-	param_final_pos = LA_stun
-	target_L_ARM.set_interpolation(param_start_pos, param_final_pos, to_block_anim_speed, MAX) #, Drag_Marker_class.EXP
-	# RA - stun
-	param_start_pos = target_R_ARM.position
-	param_final_pos = RA_stun
-	target_R_ARM.set_interpolation(param_start_pos, param_final_pos, to_block_anim_speed, MAX)
+	# LA / RA - stun pose~
+	L_ARM_Controller.to_STUN(stun_hands_anim_speed, MAX)
+	R_ARM_Controller.to_STUN(stun_hands_anim_speed, MAX)
 	
 	# set state~
 	L_hand_state = HS.STUN
 	R_hand_state = HS.STUN
+
+# KO - фазы падения: углы рук (радиальный поворот маркера, радианы, BODY space)
+var KO_L_Arm_angle_ph1:float = deg_to_rad(-150.0)
+var KO_R_Arm_angle_ph1:float = deg_to_rad(-160.0)
+var KO_L_Arm_angle_ph2:float = deg_to_rad(55.0)
+var KO_R_Arm_angle_ph2:float = deg_to_rad(45.0)
+var KO_L_Arm_angle_ph3:float = deg_to_rad(75.0)
+var KO_R_Arm_angle_ph3:float = deg_to_rad(70.0)
 
 func _start_KNOCKOUT() -> void:
 	prints("STUN_event >> _start_KNOCKOUT() > HS_BODY.KNOCKOUT !!!")
@@ -1224,22 +1060,23 @@ func _start_KNOCKOUT() -> void:
 	
 	Create_Kappa()
 	
-	target_Body.set_radial_interpolation(KO_body_angle_ph1, KO_speed_ph1, MAX, Drag_Marker_class.EXP)
-	target_Head.set_radial_interpolation(KO_head_angle_ph1, KO_speed_ph1, MAX, Drag_Marker_class.NONE)
-	target_R_LEG.set_radial_interpolation(KO_R_Leg_angle_ph1, KO_speed_ph1, MAX, Drag_Marker_class.NONE)
-	target_L_LEG.set_radial_interpolation(KO_L_Leg_angle_ph1, KO_speed_ph1, MAX, Drag_Marker_class.NONE)
+	# === PHASE I ===
+	_body_to_angle(KO_body_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.EXP)
+	Head_Marker._set_interpolation(KO_head_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.NONE)
+	R_Leg_Marker._set_interpolation(KO_R_Leg_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.NONE)
+	L_Leg_Marker._set_interpolation(KO_L_Leg_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.NONE)
 	
-	var current_R_Arm_pos:Vector2 = target_R_ARM.body_node.position
-	var current_L_Arm_pos:Vector2 = target_L_ARM.body_node.position
-	var body_angle:float = KO_body_angle_ph1
-	target_R_ARM.set_interpolation(current_R_Arm_pos.rotated(target_R_ARM.Vector_angle), KO_R_Arm_pos_ph1.rotated(body_angle), KO_speed_ph1, MAX, Drag_Marker_class.EXP)
-	target_L_ARM.set_interpolation(current_L_Arm_pos.rotated(target_L_ARM.Vector_angle), KO_L_Arm_pos_ph1.rotated(body_angle), KO_speed_ph1, MAX, Drag_Marker_class.EXP)
+	L_ARM_Controller._interrupt()
+	R_ARM_Controller._interrupt()
+	L_ARM_Controller.to_ANGLE(KO_L_Arm_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.EXP)
+	R_ARM_Controller.to_ANGLE(KO_R_Arm_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.EXP)
+	L_ARM_Controller.to_KNOCKOUT()
+	R_ARM_Controller.to_KNOCKOUT()
 	
 	boxer_state = S.KNOCKOUT
 	body_state = HS_BODY.OFF
+	BODY_Controller.to_KNOCKOUT()
 	HEAD_Controller.to_KNOCKOUT()
-	L_hand_state = HS.OFF
-	R_hand_state = HS.OFF
 	
 	knockout_state = HS_KNOCKOUT.PHASE_I
 	body_offset_Koeff = G.MIN
@@ -1255,62 +1092,60 @@ func _start_KNOCKOUT() -> void:
 	
 	Boxer_at_feet.Move_to_the_Corner() # move opponent to his corner~
 
+func _body_to_angle(param_angle:float, param_speed:float, param_multiplyer:int = Drag_Marker_EX_class.EXP) -> void:
+	Body_Marker._set_interpolation(param_angle, param_speed, param_multiplyer)
+
+## легли ли все конечности? (все интерполяции закончились)
+func _KO_motion_stopped() -> bool:
+	if Body_Marker.is_interpolating: return false
+	if Head_Marker.is_interpolating: return false
+	if L_Leg_Marker.is_interpolating: return false
+	if R_Leg_Marker.is_interpolating: return false
+	if L_Arm_Marker.is_interpolating: return false
+	if R_Arm_Marker.is_interpolating: return false
+	return true
+
 func KNOCKOUT_event() -> void:
 	# state machine~
-	
 	# Boxer is falling~ use check_summ to determine if motion is stopped~
-	check_summ = 6
+	check_summ = 0 if _KO_motion_stopped() else 1
 	
-	if not target_Body.is_interpolating:
-		check_summ -= 1
-		if not target_Head.is_interpolating:
-			check_summ -= 1
-			if not target_R_LEG.is_interpolating:
-				check_summ -= 1
-				if not target_L_LEG.is_interpolating:
-					check_summ -= 1
-					if not target_R_ARM.is_interpolating:
-						check_summ -= 1
-						if not target_L_ARM.is_interpolating:
-							check_summ -= 1
-	
-	#enum HS_KNOCKOUT{ PHASE_I, PHASE_II, PHASE_III, OFF }
-	#var knockout_state:int = HS_KNOCKOUT.OFF
 	match knockout_state:
 		HS_KNOCKOUT.PHASE_I:
 			# throw hands in the air (also left leg goes up)
 			if check_summ == 0: # faliing is done = ended~
-				target_Body.set_radial_interpolation(KO_body_angle_ph2, KO_speed_ph2, MAX, Drag_Marker_class.EXP)
-				target_Head.set_radial_interpolation(KO_head_angle_ph2, KO_speed_ph2, MAX, Drag_Marker_class.NONE)
-				target_R_LEG.set_radial_interpolation(KO_R_Leg_angle_ph2, KO_speed_ph2, MAX, Drag_Marker_class.NONE)
-				target_L_LEG.set_radial_interpolation(KO_L_Leg_angle_ph2, KO_speed_ph2, MAX, Drag_Marker_class.NONE)
+				_body_to_angle(KO_body_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.EXP)
+				Head_Marker._set_interpolation(KO_head_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.NONE)
+				R_Leg_Marker._set_interpolation(KO_R_Leg_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.NONE)
+				L_Leg_Marker._set_interpolation(KO_L_Leg_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.NONE)
 				
-				var current_R_Arm_pos:Vector2 = target_R_ARM.get_body_node_local_pos()
-				var current_L_Arm_pos:Vector2 = target_L_ARM.get_body_node_local_pos()
-				target_R_ARM.set_interpolation(current_R_Arm_pos.rotated(target_R_ARM.Vector_angle), KO_R_Arm_pos_ph2, KO_speed_ph2, MAX, Drag_Marker_class.EXP)
-				target_L_ARM.set_interpolation(current_L_Arm_pos.rotated(target_L_ARM.Vector_angle), KO_L_Arm_pos_ph2, KO_speed_ph2, MAX, Drag_Marker_class.EXP)
+				# hands goes along the body~
+				L_ARM_Controller._interrupt()
+				R_ARM_Controller._interrupt()
+				L_ARM_Controller.to_ANGLE(KO_L_Arm_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.EXP)
+				R_ARM_Controller.to_ANGLE(KO_R_Arm_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.EXP)
 				
 				knockout_state = HS_KNOCKOUT.PHASE_II
 				return
 		
 		HS_KNOCKOUT.PHASE_II:
-			# continue falling~ hands goes along the body, dby goes Up! shift~
+			# continue falling~ hands goes along the body, body goes Up! shift~
 			if body_offset_Koeff < G.MAX:
 				body_offset_Koeff += KO_speed_ph2
 				body_offset_Koeff = clampf(body_offset_Koeff, G.MIN, G.MAX)
 				
-				target_Body.body_node.position.y = lerpf(body_offset_MIN, body_offset_MAX, body_offset_Koeff)
+				Body_Marker.body_node.position.y = BODY_base_pos.y + lerpf(body_offset_MIN, body_offset_MAX, body_offset_Koeff)
 			
 			if check_summ == 0: # faliing is done = ended~
-				target_Body.set_radial_interpolation(KO_body_angle_ph3, KO_speed_ph3, MAX, Drag_Marker_class.EXP)
-				target_Head.set_radial_interpolation(KO_head_angle_ph3, KO_speed_ph3, MAX, Drag_Marker_class.NONE)
-				target_R_LEG.set_radial_interpolation(KO_R_Leg_angle_ph3, KO_speed_ph3, MAX, Drag_Marker_class.NONE)
-				target_L_LEG.set_radial_interpolation(KO_L_Leg_angle_ph3, KO_speed_ph3, MAX, Drag_Marker_class.NONE)
+				_body_to_angle(KO_body_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.EXP)
+				Head_Marker._set_interpolation(KO_head_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.NONE)
+				R_Leg_Marker._set_interpolation(KO_R_Leg_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.NONE)
+				L_Leg_Marker._set_interpolation(KO_L_Leg_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.NONE)
 				
-				var current_R_Arm_pos:Vector2 = target_R_ARM.get_body_node_local_pos()
-				var current_L_Arm_pos:Vector2 = target_L_ARM.get_body_node_local_pos()
-				target_R_ARM.set_interpolation(current_R_Arm_pos, KO_R_Arm_pos_ph3, KO_speed_ph3, MAX, Drag_Marker_class.EXP)
-				target_L_ARM.set_interpolation(current_L_Arm_pos, KO_L_Arm_pos_ph3, KO_speed_ph3, MAX, Drag_Marker_class.EXP)
+				L_ARM_Controller._interrupt()
+				R_ARM_Controller._interrupt()
+				L_ARM_Controller.to_ANGLE(KO_L_Arm_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.EXP)
+				R_ARM_Controller.to_ANGLE(KO_R_Arm_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.EXP)
 				
 				knockout_state = HS_KNOCKOUT.PHASE_III
 				return
@@ -1362,6 +1197,8 @@ func move_to_base(param_Hand:Drag_Marker_class) -> void:
 
 # === ОТЛАДКА ===
 func _update_debug() -> void:
+	if Debug_Label == null:
+		return
 	if Boxer_side == Side_LEFT:
 		Debug_Label.text = "Side_LEFT: boxer_state = " + str(S_keys[boxer_state]) + " / x_pos = " + str(position.x)
 		Debug_Label.text += "\nL_hand_state = " + str(HS_keys[L_hand_state]) + " / R_hand_state = " + str(HS_keys[R_hand_state])

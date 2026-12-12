@@ -1,4 +1,5 @@
 ## Controller to manage arm states~ left/right arm~
+## Pose source of truth: _reset_Marker(vec_magnitude, vec_angle) on Drag_Arm_IK_EX_class
 @icon("res://ASSETS/ICONS/icon_controller.png")
 class_name ARM_Controller_class
 extends Node
@@ -8,20 +9,33 @@ extends Node
 # link to marker~
 @export var target_Arm:Drag_Arm_IK_EX_class
 
+# 0 - Left / 1 - Right~
+const SIDE_LEFT:int = 0
+const SIDE_RIGHT:int = 1
+@export_enum("Left", "Right") var arm_side:int = SIDE_LEFT
+var is_left:bool:
+	get:
+		return arm_side == SIDE_LEFT
+
 # params~
-enum HS{ BASE, SWING, RELEASE, JITTER, GET_BACK, BLOCK, UPPERCUT, RADIAL, STUN, OFF }
+enum HS{ BASE, SWING, RELEASE, JITTER, GET_BACK, BLOCK, UPPERCUT, RADIAL, STUN, OFF, KNOCKOUT }
 var arm_state:int = HS.BASE
 
-# angles~
-@export var vec_base:Vector2 = Vector2(128.781, -280.857)
-@export var vec_block:Vector2 = Vector2(81.08588, -302.3246)
-@export var vec_swing_cross:Vector2 = Vector2(96.78101, -244.857)
-@export var vec_release_cross:Vector2 = Vector2(208.0859, -300.3246)
-@export var vec_windup_uppercut:Vector2 = Vector2(75.08588, -145.3246)
-@export var vec_release_uppercut:Vector2 = Vector2(99.87361, -367.6294)
-@export var vec_stun:Vector2 = Vector2(92.33163, -135.1758)
+# === ПОЗЫ РУК ===
+# Vector2(magnitude, angle_RAD) - в пространстве BODY, отсчёт от узла ARM (плечо)
+# пересчитаны из legacy-констант (LA_* / RA_* в rigid_boxer.gd): те были ПОЗИЦИЯМИ,
+# а не (mag, angle)! см. tests/dbg_poses2.gd - фула в эталонных точках
+@export var vec_base:Vector2 = Vector2(95.9527, -0.360616) # left arm default~ (right arm - in scene)
+@export var vec_block:Vector2 = Vector2(69.5128, -0.920477)
+@export var vec_swing:Vector2 = Vector2(57.8207, 0.037071)
+@export var vec_release:Vector2 = Vector2(177.2951, -0.305497)
+@export var vec_windup_uppercut:Vector2 = Vector2(60.0, 1.658063)
+@export var vec_release_uppercut:Vector2 = Vector2(172.0, -0.610865)
+@export var vec_stun:Vector2 = Vector2(123.8907, 1.125779)
 
-# speed & koeff values~
+# точность удара - случайное смещение угла release~
+var accuracy_MIN_angle:float = deg_to_rad(-5.5)
+var accuracy_MAX_angle:float = deg_to_rad(+5.5)
 
 # some other params~???
 
@@ -32,136 +46,151 @@ var HS_ARM_keys:Array
 func _ready() -> void:
 	HS_ARM_keys = HS.keys()
 
+# === ПОЗЫ - мгновенно ===
 func to_base() -> void:
-	target_Arm._reset_Marker(vec_base.x, vec_base.y)
+	_interrupt()
 	arm_state = HS.BASE
+	target_Arm._reset_Marker(vec_base.x, vec_base.y)
 
+func to_OFF() -> void:
+	arm_state = HS.OFF
+
+func to_KNOCKOUT() -> void:
+	arm_state = HS.KNOCKOUT
+
+# === ИНТЕРПОЛЯЦИИ ===
 func to_BASE(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.GET_BACK
 	target_Arm.set_IK_interpolation(vec_base.x, vec_base.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
 
 func to_SWING(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.SWING
-	target_Arm.set_IK_interpolation(vec_swing_cross.x, vec_swing_cross.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+	target_Arm.set_IK_interpolation(vec_swing.x, vec_swing.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
 
 func to_RELEASE(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.RELEASE
-	target_Arm.set_IK_interpolation(vec_release_cross.x, vec_release_cross.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+	# release + random angle offset~ (accuracy)
+	var final_angle:float = vec_release.y + randf_range(accuracy_MIN_angle, accuracy_MAX_angle)
+	target_Arm.set_IK_interpolation(vec_release.x, final_angle, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
 
 func to_JITTER(param_speed:float) -> void:
 	arm_state = HS.JITTER
-	target_Arm.set_IK_jitter(param_speed, Drag_Marker_EX_class.KOEFF)
+	target_Arm.set_IK_jitter(param_speed, Drag_Marker_EX_class.NONE)
 
 func to_BLOCK(param_speed:float, param_Stamina:float, param_for_uppercut:bool = false) -> void:
 	arm_state = HS.BLOCK
 	target_Arm.set_IK_interpolation(vec_block.x, vec_block.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
 
+# UPPERCUT: I - windup (martker to windup pose)~
+func to_WINDUP_UPPERCUT(param_speed:float, param_Stamina:float) -> void:
+	arm_state = HS.UPPERCUT
+	target_Arm.set_IK_interpolation(vec_windup_uppercut.x, vec_windup_uppercut.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
 
-# process~ state machine~
-func _process(_delta: float) -> void:
-	# === HAND ( - ARM - ) UPDATE state-machine ===
-	# ARM logic description:
-	# In main state - boxer stand still - in main (base) stance~
-	# arms - do some kind of twitch motions - short moves to imitate punches~
-	# any punch (CROSS/JAB) has FOUR phases: 
-	# I  : SWING - accumulate power in arm - cut hand in elbow~ / opposite hand goes to block~ / move shoulders offset~
-	# II : RELEASE - throw hand to opponent's head direction [ activate Sensor_Area here / apply physics impulse ]~
-	# III: JITTER - short vibration of fist - in case of punch is missed~
-	# IV: GET_BACK - return hand to base postition~
-	# any punch (UPPERCUT) has FOUR phases: 
-	# I  : UPPERCUT - accumulate power in arm (angle near 90 degrees) - cut hand in elbow~ / opposite hand goes to block~ / move shoulders offset~
-	# II : RADIAL - throw hand to opponent's head direction [ activate Sensor_Area here / apply physics impulse ]~
-	# III: JITTER - short vibration of fist - in case of punch is missed~
-	# IV: GET_BACK - return hand to base postition~
-	
-	if arm_state == HS.OFF: return # BREAKPOINT - skip~
-	
-	match arm_state:
-		HS.BASE:
-			#prints("arm_state == ", HS_ARM_keys[arm_state])
-			pass
-		
-		HS.SWING:  # Замах для кросса
-			if target_Arm.is_interpolating == false:
-				# animation: HS.SWING is done~ 
-				#param_start_pos = target_Arm.position
-				## LA_release_cross + rnd offset angle
-				#param_final_pos = calculate_final_arm_angle(LA_release_cross, target_Arm.body_node_local_pos)
-				#target_Arm.set_interpolation(param_start_pos, param_final_pos, cross_release_anim_speed * Stamina, MAX, Drag_Marker_class.KOEFF)
-				
-				#PHYSICS.apply_impulse_custom(Vector2(300 * Boxer_side, -50)) # dash forward~
-				#
-				#Area_Switch(Area_L_ARM, true)
-				
-				#change_Stamina(-Cross_cost)
-				#arm_state = HS.RELEASE # next state~
-				
-				to_RELEASE(Boxer_link.cross_release_anim_speed, Boxer_link.Stamina)
-				prints("arm_state == ", HS_ARM_keys[arm_state])
-		
-		HS.RELEASE:  # Выброс
-			if target_Arm.is_interpolating == false:
-				
-				to_JITTER(0.5)
-				prints("arm_state == ", HS_ARM_keys[arm_state])
-		
-		HS.JITTER:  # Подергивание
-			if target_Arm.is_interpolating == false:
-				to_BASE(Boxer_link.back_limb_anim_speed, Boxer_link.Stamina)
-				
-				arm_state = HS.GET_BACK
-				prints("arm_state == ", HS_ARM_keys[arm_state])
-		
-		HS.GET_BACK:
-			if target_Arm.is_interpolating == false:
-				
-				arm_state = HS.OFF
-				prints("arm_state == ", HS_ARM_keys[arm_state])
-		
-		HS.BLOCK:
-			if target_Arm.is_interpolating == false:
-				
-				arm_state = HS.OFF
-		
-		HS.UPPERCUT:  # Замах для апперкота
-			if target_Arm.is_interpolating == false:
-				#PHYSICS.apply_impulse_custom(Vector2(380 * Boxer_side, -PHYSICS.jump_uppercut))
-				#
-				#var start_angle:float = target_Arm.Vector_angle
-				#var final_angle:float = start_angle - L_ARM_uppercut_angle # = deg_to_rad(125.0)
-				#target_Arm.set_radial_interpolation(final_angle, uppercut_release_anim_speed * Stamina, MAX, Drag_Marker_class.NONE)
-				#
-				#Area_Switch(Area_L_ARM, true)
-				#
-				#change_Stamina(-Uppercut_cost)
-				arm_state = HS.RADIAL
-		
-		HS.RADIAL:  # Выброс апперкота
-			#prints("target_Arm.Vector_angle = ", (target_Arm.Vector_angle))
-			if target_Arm.is_interpolating == false:
-				#jitter_delay = jitter_delay_MAX
-				#var body_node_pos:Vector2 = target_Arm.body_node_local_pos
-				#jitter_base_angle = body_node_pos.angle_to_point(target_Arm.position)
-				
-				arm_state = HS.JITTER
-		
-		HS.OFF:
-			if target_Arm.is_interpolating == false:
-				Boxer_link.boxer_state = Rigid_Boxer_class.S.MAIN
-				Boxer_link.cross_done = true
-				
-				arm_state = HS.BASE
-				prints("arm_state == ", HS_ARM_keys[arm_state])
+# UPPERCUT: II - release~ marker rotates around the shoulder (radial motion)~
+func to_RADIAL_UPPERCUT(param_speed:float, param_Stamina:float) -> void:
+	arm_state = HS.RADIAL
+	target_Arm.set_IK_interp_rotary(vec_release_uppercut.y, param_speed * param_Stamina, Drag_Marker_EX_class.NONE)
 
+func to_STUN(param_speed:float, param_Stamina:float) -> void:
+	arm_state = HS.STUN
+	target_Arm.set_IK_interpolation(vec_stun.x, vec_stun.y, param_speed * param_Stamina, Drag_Marker_EX_class.KOEFF)
+
+# радиальный поворот в произвольный угол~ (для KO и ручных анимаций)
+func to_ANGLE(param_angle:float, param_speed:float, param_multiplyer:int = Drag_Marker_EX_class.NONE) -> void:
+	target_Arm.set_IK_interp_rotary(param_angle, param_speed, param_multiplyer)
+
+# прервать любую анимацию и вернуть руку в base~ (например блок поймал удар)
+func to_GET_BACK(param_speed:float = 0.0) -> void:
+	if param_speed <= 0.0:
+		param_speed = Boxer_link.back_limb_anim_speed
+	to_BASE(param_speed, Boxer_link.Stamina)
+
+# === QUERY ===
 func is_in_base_state() -> bool:
 	return arm_state == HS.BASE
 
-func get_str_state() -> String:
-	return HS_ARM_keys[arm_state]
+func is_punching() -> bool:
+	return arm_state == HS.SWING or arm_state == HS.RELEASE or arm_state == HS.UPPERCUT or arm_state == HS.RADIAL or arm_state == HS.JITTER or arm_state == HS.GET_BACK
 
-func to_OFF() -> void:
-	arm_state = HS.OFF
+func is_interpolating() -> bool:
+	return target_Arm.is_interpolating
 
-func to_KNOCKOUT() -> void:
-	#arm_state = HS.KNOCKOUT
+# сброс внутреннего состояния интерполяции~ (без смены позы)
+func _interrupt() -> void:
+	target_Arm.is_interpolating = false
+	target_Arm.interpolation_state = Drag_Arm_IK_EX_class.IS.NONE
+	target_Arm.is_active = true
+
+# process~ state machine~
+func _process(_delta: float) -> void:
+	# === ARM/US - HAND update state-machine ===
+	# any punch (CROSS/JAB) has FOUR phases:
+	# I  : SWING   - accumulate power in arm - cut hand to elbow~
+	# II : RELEASE - throw hand to opponent's head direction [ activate Sensor_Area here / apply physics impulse ]
+	# III: JITTER  - short vibration of fist - in case of punch is missed~
+	# IV : GET_BACK- return hand to base position~
+	# any punch (UPPERCUT) has FOUR phases:
+	# I  : UPPERCUT (windup) - marker goes to windup pose~
+	# II : RADIAL  - marker ROTATES around shoulder (no calc_radial_move)~
+	# III: JITTER  - short vibration of fist~
+	# IV : GET_BACK - return hand to base position~
+
+	if arm_state == HS.OFF or arm_state == HS.KNOCKOUT: return # BREAKPOINT - skip~
+	if target_Arm == null: return
+
+	match arm_state:
+		HS.BASE:
+			pass
+
+		HS.SWING: # Замах - окончен~
+			if not target_Arm.is_interpolating:
+				_on_release_start()
+				var release_speed:float = Boxer_link.jab_release_anim_speed if not is_left else Boxer_link.cross_release_anim_speed
+				to_RELEASE(release_speed, Boxer_link.Stamina)
+
+		HS.RELEASE: # Выброс - окончен~
+			if not target_Arm.is_interpolating:
+				_on_punch_landed()
+				to_JITTER(0.5)
+
+		HS.JITTER: # Подергивание - окончено~
+			if not target_Arm.is_interpolating:
+				Boxer_link.Area_Switch(Boxer_link.Area_L_ARM if is_left else Boxer_link.Area_R_ARM, false)
+				to_BASE(Boxer_link.back_limb_anim_speed, Boxer_link.Stamina)
+
+		HS.GET_BACK:
+			if not target_Arm.is_interpolating:
+				arm_state = HS.BASE
+
+		HS.BLOCK:
+			pass # держим блок пока не позовут~
+
+		HS.UPPERCUT: # Замах для апперкота - окончен~
+			if not target_Arm.is_interpolating:
+				_on_release_start()
+				Boxer_link.PHYSICS.apply_impulse_custom(Vector2(380.0 * Boxer_link.Boxer_side, -Boxer_link.PHYSICS.jump_uppercut))
+				to_RADIAL_UPPERCUT(Boxer_link.uppercut_release_anim_speed, Boxer_link.Stamina)
+
+		HS.RADIAL: # Выброс апперкота - окончен~
+			if not target_Arm.is_interpolating:
+				_on_punch_landed()
+				to_JITTER(0.5)
+
+		HS.STUN:
+			if not target_Arm.is_interpolating:
+				arm_state = HS.OFF
+
+# эффекты при переходе SWING -> RELEASE~
+func _on_release_start() -> void:
+	Boxer_link.PHYSICS.apply_impulse_custom(Vector2(300.0 * Boxer_link.Boxer_side, -50.0)) # dash forward~
+	Boxer_link.Area_Switch(Boxer_link.Area_L_ARM if is_left else Boxer_link.Area_R_ARM, true)
+	Boxer_link.change_Stamina(-Boxer_link.Cross_cost if is_left else -Boxer_link.Jab_cost)
+
+# эффекты при попадании/промахе в фазе RELEASE~
+func _on_punch_landed() -> void:
 	pass
+
+func get_str_state() -> String:
+	if HS_ARM_keys.is_empty():
+		return str(arm_state)
+	return HS_ARM_keys[arm_state]
