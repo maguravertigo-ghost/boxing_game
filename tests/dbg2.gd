@@ -1,0 +1,16 @@
+extends SceneTree
+func _initialize() -> void:
+	var packed: PackedScene = load("res://SCENES/BOXER/rigid_boxer.tscn")
+	var b: Rigid_Boxer_class = packed.instantiate()
+	var mk = b.get_node("BOXER/BODY/L_Arm_Marker")
+	var arm = b.get_node("BOXER/BODY/L_ARM")
+	var fore = b.get_node("BOXER/BODY/L_ARM/L_FOREARM")
+	var fist = b.get_node("BOXER/BODY/L_ARM/L_FOREARM/L_FIST")
+	print("BEFORE add_child:")
+	print("  arm global=", arm.global_position, " fore global=", fore.global_position, " fist global=", fist.global_position)
+	root.add_child(b)
+	print("AFTER add_child:")
+	print("  arm global=", arm.global_position, " fore global=", fore.global_position, " fist global=", fist.global_position)
+	print("  ArmL=", mk.Length_Shoulder, " ForeL=", mk.Length_Forearm, " max=", mk.max_len)
+	print("  arm local=", arm.position, " fore local=", fore.position, " fist local=", fist.position)
+	quit()
