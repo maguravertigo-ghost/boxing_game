@@ -392,9 +392,29 @@ func Continue_Match() -> void:
 	
 	state = S.ROUND_START
 
+## Показать/скрыть все маркеры обоих боксёров~ (клавиша N)
+func _set_all_markers_visible(param_visible:bool) -> void:
+	for Boxer_link:Rigid_Boxer_class in G.GAME_MANAGER.BOXERS_STACK:
+		for Marker_link:Drag_Marker_EX_class in Boxer_link.Markers_ARR:
+			if Marker_link == null:
+				continue
+			Marker_link.visible = param_visible
+			Marker_link.debug_draw = param_visible
+			Marker_link.queue_redraw()
+		# сенсоры и решатели~
+		for Sensor_link:Area_Sensor_EX_class in [Boxer_link.Sensor_HEAD, Boxer_link.Sensor_BODY, Boxer_link.Sensor_BLOCK, Boxer_link.Sensor_L_ARM, Boxer_link.Sensor_R_ARM]:
+			if Sensor_link != null:
+				Sensor_link.queue_redraw()
+
 func _process(_delta: float) -> void:
 	#Dist_Label.text = "dist_value: " + str(dist_value)
 	Dist_Label.text = "state: " + S_keys[state]
+	
+	# N~ - скрыть/показать ВСЮ отладочную отрисовку (скелет, кружки, сенсоры)
+	if Input.is_action_just_pressed("debug_draw_switch"):
+		G.DEBUG_DRAW = !G.DEBUG_DRAW
+		_set_all_markers_visible(G.DEBUG_DRAW)
+		prints("DEBUG_DRAW = ", G.DEBUG_DRAW)
 	
 	if Input.is_action_just_released("debug_mode"):
 		G.Debug_flag = !G.Debug_flag

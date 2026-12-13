@@ -290,7 +290,7 @@ func _draw() -> void:
 	
 	if not debug_draw:
 		return
-	if not G.Debug_flag:
+	if not G.DEBUG_DRAW:
 		return
 	
 	var vitual_body_pos: Vector2 = half_size_vec - Vector2.RIGHT.rotated(Vector_angle + root_body_offset_angle) * Vector_magnitude

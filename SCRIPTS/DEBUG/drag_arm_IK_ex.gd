@@ -47,6 +47,20 @@ var Length_Forearm_squared:float # b*b
 var flip_elbow:bool = false # Инверсия сгиба локтя (вверх/вниз)
 var IK_Vector_angle:float = MIN
 
+## ЗЕРКАЛЬНЫЙ БОКСЁР (правый)~
+## Его родитель отражён по X (scale.x = -1), поэтому локальные углы у него
+## читаются наоборот: "вперёд" это -X, а +радианы идут вниз.
+## Опорная анимация сделана для ЛЕВОГО боксёра -> для зеркального все углы
+## конвертируются в his_mirrored_angle(). См. GAMEPLAY_SPEC.md §32.
+func get_mirrored() -> bool:
+	return get_parent() != null and get_parent().scale.x < 0.0
+
+## Углы НЕ конвертируются: маркер - ребёнок боксёра, поэтому при scale.x = -1
+## одинаковый ЛОКАЛЬНЫЙ угол уже даёт зеркальную позу автоматически.
+## Настоящая причина "неправильных ударов" справа - перекос МАГНИТУД (см. ниже).
+func his_mirrored_angle(param_ref_angle:float) -> float:
+	return param_ref_angle
+
 # debug~
 
 # init~
@@ -68,7 +82,9 @@ func _ready() -> void:
 	# define shoulder length~
 	Length_Forearm = global_root_pos.distance_to(global_node_pos)
 	
-	# Связываем flip_elbow с отражением родителя
+	# flip_elbow - ИСТОРИЧЕСКОЕ имя: true = "обычная" рука, false = зеркало.
+	# В solve_2bone_ik больше НЕ используется (там get_mirrored()), оставлен
+	# для совместимости со старыми пробами (debug_sandbox.gd).
 	flip_elbow = get_parent().scale.x > 0.0
 	
 	max_len = (Length_Shoulder + Length_Forearm) * 0.999
@@ -157,8 +173,10 @@ func solve_2bone_ik() -> void:
 	# === 6. БАЗОВЫЙ УГОЛ НАПРАВЛЕНИЯ НА ЦЕЛЬ ===
 	var angle_to_target:float = to_target.angle()
 	
-	# === 7. ПРИМЕНЕНИЕ УГЛОВ (с учетом flip_elbow) ===
-	if flip_elbow:
+	# === 7. ПРИМЕНЕНИЕ УГЛОВ ===
+	# Угол сгиба локтя определяется ЗЕРКАЛОМ родителя (правый боксёр отражён по X),
+	# а не тем, на какую сторону он смотрит - это разные вещи!
+	if get_mirrored():
 		body_node.rotation = angle_to_target + alpha
 		Forearm_node.rotation = -(PI - beta)
 	else:
@@ -208,7 +226,7 @@ func set_pose_with_elbow(param_angle:float, param_elbow_angle:float) -> void:
 	_rotary_fixed_elbow = true
 	_rotary_elbow_angle = param_elbow_angle
 	
-	bind_hook_pose(param_angle)
+	bind_hook_pose(param_angle) # параметр - в опорной системе~
 	solve_2bone_ik()
 	queue_redraw()
 
@@ -218,7 +236,9 @@ func bind_hook_pose(param_fist_angle:float) -> void:
 	var a:float = Length_Shoulder
 	var b:float = Length_Forearm
 	var m:float = get_fist_magnitude() # расстояние плечо->кулак при этом сгибе~
-	Vector_angle = param_fist_angle
+	# опорный угол (левая система) -> в локальную систему этого боксёра~
+	var local_angle:float = his_mirrored_angle(param_fist_angle)
+	Vector_angle = local_angle
 	magnitude = m
 	
 	# угол между "плечо->кулак" и самой костью плеча (теорема косинусов)~
@@ -226,18 +246,20 @@ func bind_hook_pose(param_fist_angle:float) -> void:
 	var alpha:float = acos(clampf(cos_alpha, -1.0, 1.0))
 	
 	# знак - как в solve_2bone_ik (зависит от зеркала боксёра)~
-	if flip_elbow:
-		body_node.rotation = param_fist_angle + alpha
+	if get_mirrored():
+		body_node.rotation = local_angle + alpha
 	else:
-		body_node.rotation = param_fist_angle - alpha
+		body_node.rotation = local_angle - alpha
 	
 	Forearm_node.rotation = get_elbow_signed_angle()
-	self.position = body_node.position + Vector2.RIGHT.rotated(param_fist_angle) * m
+	self.position = body_node.position + Vector2.RIGHT.rotated(local_angle) * m
 
 ## Сгиб локтя в относительный угол предплечья~ с нужным знаком
 func get_elbow_signed_angle() -> float:
 	var relative:float = PI - clampf(_rotary_elbow_angle, 0.05, PI - 0.05)
-	return -relative if flip_elbow else relative
+	if get_mirrored():
+		relative = -relative # зеркальный боксёр: все углы инвертируются~
+	return relative
 
 ## Длина от плеча до кулака при ТЕКУЩЕМ сгибе локтя~ (для вращения дугой)
 func get_fist_magnitude() -> float:
@@ -267,9 +289,16 @@ func set_IK_rotary_hook(param_angle:float, param_speed:float, param_elbow_angle:
 		_interp_destination = MIN
 	
 	_interp_start_angle = Vector_angle
-	_interp_target_angle = param_angle
+	# угол задаётся В СВОЕЙ системе координат (правая рука = зеркальная дуга,
+	# это задаётся в сцене). short-path - чтобы дуга не шла "через низ"~
+	_interp_target_angle = _shortest_target(Vector_angle, his_mirrored_angle(param_angle))
 	
 	interpolation_state = IS.ROTARY_HOOK
+
+## Выбрать ближайший эквивалентный угол~ (чтобы поворот был по короткой дуге)
+func _shortest_target(param_from:float, param_to:float) -> float:
+	var diff:float = wrapf(param_to - param_from, -PI, PI)
+	return param_from + diff
 	is_interpolating = true
 
 ## Разжать "крюк" обратно в обычную руку~ (после апперкота)
@@ -293,7 +322,8 @@ func set_IK_interpolation(param_magnitude:float, param_angle:float, param_speed:
 	_interp_start_magnitude = magnitude
 	_interp_start_angle = Vector_angle
 	_interp_target_magnitude = clampf(param_magnitude, MIN, max_len)
-	_interp_target_angle = param_angle
+	# ВСЕ позы задаются в ОПОРНОЙ (левой) системе -> конвертация для зеркального~
+	_interp_target_angle = his_mirrored_angle(param_angle)
 	
 	interpolation_state = IS.LINEAR
 	is_interpolating = true
@@ -312,7 +342,7 @@ func set_IK_interp_rotary(param_angle:float, param_speed:float, param_multiplyer
 		_interp_destination = MIN
 	
 	_interp_start_angle = Vector_angle
-	_interp_target_angle = param_angle
+	_interp_target_angle = his_mirrored_angle(param_angle) # опорная -> своя~
 	
 	interpolation_state = IS.ROTATE
 	is_interpolating = true
@@ -499,6 +529,9 @@ func state_is_done() -> void:
 
 # debug render~
 func _draw() -> void:
+	if not G.DEBUG_DRAW or not debug_draw:
+		return # N - скрыть отладочную отрисовку~
+	
 	# Получаем глобальные позиции узлов
 	var root_global:Vector2 = body_node.global_position
 	var elbow_global:Vector2 = Forearm_node.global_position
@@ -545,6 +578,7 @@ func _draw() -> void:
 			fill_Color = Color.RED
 			fill_Color.a = 0.0
 	
-	draw_circle(fist_local, HOT_SPOT_Radius, fill_Color, true)
-	draw_circle(fist_local, HOT_SPOT_Radius, cont_Color, false, 1.5)
-	draw_circle(Vector2.ZERO, HOT_SPOT_Radius, cont_Color, false, 1.5)
+	# КРУГЛЫЙ маркер кулака~ (радиус - зона захвата мышью)
+	draw_circle(fist_local, Marker_visual_radius, fill_Color, true)
+	draw_circle(fist_local, Marker_visual_radius, cont_Color, false, 1.5)
+	draw_circle(Vector2.ZERO, Marker_visual_radius * 0.6, cont_Color, false, 1.0)

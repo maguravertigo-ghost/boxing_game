@@ -30,6 +30,8 @@ var drag_offset:Vector2
 var dist:float
 var HOT_SPOT_Radius:float = 11.0
 @export var Marker_Radius:float = 120.0
+## радиус кружка-маркера (детекция попадания мышью = HOT_SPOT_Radius)
+@export var Marker_visual_radius:float = 14.0
 
 # links~
 var Mouse_event_catcher:Mouse_Event_Catcher_class
@@ -196,17 +198,20 @@ func _draw_cross(center: Vector2, cross_size: float, color: Color, width: float 
 	draw_line(Vector2(center.x, center.y - cross_size), Vector2(center.x, center.y + cross_size), color, width)
 
 func _draw() -> void:
+	if not G.DEBUG_DRAW:
+		return # N - скрыть всю отладочную отрисовку суставов/костей/маркеров~
 	
 	#magnitude = body_node.position.distance_to(self.position)
 	#Vector_angle = body_node.position.angle_to_point(self.position)
 	
 	var dest_vec:Vector2 = Vector2.RIGHT.rotated(Vector_angle) * magnitude
-	# cross at body node`
-	_draw_cross(-dest_vec, cross_width, Color.RED, 1.5)
-	# cross at marker itself`
-	_draw_cross(Vector2.ZERO, cross_width, Color.RED, 1.5)
+	if not debug_draw:
+		return # маркер скрыт (N) - кости тоже не рисуем~
+	
+	# bone / limb root~ (небольшой крест - чтобы понимать где сустав)
+	_draw_cross(-dest_vec, cross_width * 0.5, Color.RED, 1.0)
 	# connector line~
-	draw_line(-dest_vec, Vector2.ZERO, Color.LAWN_GREEN, 1.5)
+	draw_line(-dest_vec, Vector2.ZERO, Color.LAWN_GREEN, 1.0)
 	
 	# hotspot~`
 	var cont_Color:Color
@@ -230,7 +235,8 @@ func _draw() -> void:
 			fill_Color = Color.RED
 			fill_Color.a = 0.0
 	
-	draw_circle(Vector2.ZERO, HOT_SPOT_Radius, fill_Color, true) # fill~
-	draw_circle(Vector2.ZERO, HOT_SPOT_Radius, cont_Color, false, 1.5)
-	
-	pass
+	# МАРКЕР - КРУГ~ (раньше был крест; радиус = зона попадания мышью)
+	draw_circle(Vector2.ZERO, Marker_visual_radius, fill_Color, true)
+	draw_circle(Vector2.ZERO, Marker_visual_radius, cont_Color, false, 1.5)
+	# точка в центре - сам "сустав"~
+	draw_circle(Vector2.ZERO, 2.0, cont_Color, true)

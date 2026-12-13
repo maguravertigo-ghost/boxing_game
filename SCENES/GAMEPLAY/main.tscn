@@ -408,6 +408,7 @@
 
 [ext_resource type="Script" path="res://SCRIPTS/HUD/COMPONENTS/version_label.gd" id="404_verlbl"]
 [ext_resource type="Script" path="res://SCRIPTS/DEBUG/debug_tuner.gd" id="405_tuner"]
+[ext_resource type="Script" path="res://SCRIPTS/DEBUG/motion_recorder.gd" id="406_motion"]
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gdoq7"]
 bg_color = Color(0, 0, 0, 1)
 
@@ -740,6 +741,9 @@ base_font = ExtResource("13_1288v")
 [node name="Main" type="CanvasLayer"]
 metadata/_edit_horizontal_guides_ = [648.0, 560.0, 37.0, 507.0, 393.0, 568.0, 622.0, 300.0, 608.0]
 metadata/_edit_vertical_guides_ = [576.0, 1152.0, 260.0, 212.0, 892.0, 392.0, 32.0, 636.0]
+
+[node name="MOTION" type="Node" parent="."]
+script = ExtResource("406_motion")
 
 [node name="TUNER" type="CanvasLayer" parent="."]
 script = ExtResource("405_tuner")

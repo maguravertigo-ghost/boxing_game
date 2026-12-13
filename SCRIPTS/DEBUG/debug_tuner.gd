@@ -28,6 +28,8 @@ var is_open:bool = false
 
 var boxer:Rigid_Boxer_class
 var punch_bar:HBoxContainer
+var rec_bar:HBoxContainer
+var rec_status:Label
 
 var panel:Panel
 var title:Label
@@ -73,9 +75,26 @@ func build_frame() -> void:
 	hint.add_theme_font_size_override("font_size", 11)
 	panel.add_child(hint)
 
+	# --- запись движения: сыграл удар - посмотрел, где рывок ---
+	rec_bar = HBoxContainer.new()
+	rec_bar.position = Vector2(8, 54)
+	rec_bar.size = Vector2(WIDTH - 16, 24)
+	panel.add_child(rec_bar)
+	for pair in [["● REC", "_btn_rec"], ["РЫВКИ", "_btn_jerks"], ["СОХРАНИТЬ", "_btn_save"]]:
+		var rb:Button = Button.new()
+		rb.text = pair[0]
+		rb.custom_minimum_size = Vector2(104, 24)
+		rb.add_theme_font_size_override("font_size", 11)
+		rb.pressed.connect(Callable(self, pair[1]))
+		rec_bar.add_child(rb)
+	rec_status = Label.new()
+	rec_status.add_theme_font_size_override("font_size", 11)
+	rec_status.add_theme_color_override("font_color", Color(0.6, 0.9, 0.7))
+	rec_bar.add_child(rec_status)
+
 	# --- кнопки живого боя: жмём и сразу чувствуем удар ---
 	punch_bar = HBoxContainer.new()
-	punch_bar.position = Vector2(8, 54)
+	punch_bar.position = Vector2(8, 82)
 	punch_bar.size = Vector2(WIDTH - 16, 26)
 	panel.add_child(punch_bar)
 	for pair in [["CROSS", "_btn_cross"], ["JAB", "_btn_jab"], ["UPPERCUT L", "_btn_upper_l"],
@@ -88,14 +107,49 @@ func build_frame() -> void:
 		punch_bar.add_child(bttn)
 
 	scroll = ScrollContainer.new()
-	scroll.position = Vector2(8, 86)
-	scroll.size = Vector2(WIDTH - 16, 530)
+	scroll.position = Vector2(8, 114)
+	scroll.size = Vector2(WIDTH - 16, 500)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 
 	vbox = VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_FILL
 	scroll.add_child(vbox)
+
+# ========================================================== запись движения
+func _btn_rec() -> void:
+	if G.GAME_MANAGER == null:
+		return
+	G.MOTION.toggle(G.GAME_MANAGER.Boxer_LEFT)
+	refresh_rec_label()
+
+func _btn_jerks() -> void:
+	if G.MOTION == null or G.MOTION.frames.is_empty():
+		rec_status.text = "записи нет - нажми REC или F9 и побей"
+		return
+	var jerks:Array = G.MOTION.find_jerks(0.09)
+	rec_status.text = "кадров: %d, рывков: %d, плавность: %.2f" % [
+		G.MOTION.frames.size(), jerks.size(), G.MOTION.average_step()]
+	if jerks.size() > 0:
+		var parts:Array = []
+		for j in jerks.slice(0, 6):
+			parts.append("f%d(%.0f°)" % [int(j[0]), rad_to_deg(float(j[1]))])
+		rec_status.text += "\nрывки: " + ", ".join(parts)
+
+func _btn_save() -> void:
+	if G.MOTION == null or G.MOTION.frames.is_empty():
+		return
+	var path:String = "user://motion_%s.json" % Time.get_datetime_string_from_system().replace(":", "-")
+	G.MOTION.save_to_json(path)
+	rec_status.text = "сохранено: " + path
+
+func refresh_rec_label() -> void:
+	if rec_status == null:
+		return
+	if G.MOTION != null and G.MOTION.is_recording:
+		rec_status.text = "● ЗАПИСЬ  кадров: %d" % G.MOTION.frames.size()
+	else:
+		rec_status.text = "запись выкл"
 
 # ========================================================== живой бой
 func _btn_cross() -> void:
@@ -164,6 +218,28 @@ func bind_boxer(param_boxer:Rigid_Boxer_class) -> void:
 	rows.push_back(row_num("Баланс", "цена jab", b, "Jab_cost", "f", 0.0, 0.5))
 	rows.push_back(row_num("Баланс", "цена uppercut", b, "Uppercut_cost", "f", 0.0, 0.5))
 	rows.push_back(row_num("Баланс", "блок: попаданий", b, "Block_hits_MAX", "f", 1.0, 10.0))
+
+	# --- НОКДАУН (раскадровка падения) ---
+	rows.push_back(row_num("Нокдаун", "A: корпус (подлёт)", b, "KO_body_angle_p0", "rad", -1.6, 1.6))
+	rows.push_back(row_num("Нокдаун", "A: голова", b, "KO_head_angle_p0", "rad", -2.0, 2.0))
+	rows.push_back(row_num("Нокдаун", "A: руки (угол)", b, "KO_arm_angle_p0", "rad", -3.2, 3.2))
+	rows.push_back(row_num("Нокдаун", "A: локоть", b, "KO_arm_elbow_p0", "rad", 0.05, 3.1))
+	rows.push_back(row_num("Нокдаун", "B: корпус (назад)", b, "KO_body_angle_p1", "rad", -1.6, 1.6))
+	rows.push_back(row_num("Нокдаун", "B: голова", b, "KO_head_angle_p1", "rad", -2.0, 2.0))
+	rows.push_back(row_num("Нокдаун", "C: корпус (падает)", b, "KO_body_angle_p2", "rad", -1.6, 1.6))
+	rows.push_back(row_num("Нокдаун", "C: голова (к груди)", b, "KO_head_angle_p2", "rad", -2.0, 2.0))
+	rows.push_back(row_num("Нокдаун", "C: локоть", b, "KO_arm_elbow_p2", "rad", 0.05, 3.1))
+	rows.push_back(row_num("Нокдаун", "D: корпус (на полу)", b, "KO_body_angle_p3", "rad", -1.8, 1.8))
+	rows.push_back(row_num("Нокдаун", "D: тело вниз", b, "KO_floor_body_offset", "f", 0.0, 260.0))
+	rows.push_back(row_num("Нокдаун", "E: отскок - корпус", b, "KO_body_angle_p4", "rad", -1.8, 1.8))
+	rows.push_back(row_num("Нокдаун", "E: руки вверх", b, "KO_arm_angle_p4", "rad", -3.2, 3.2))
+	rows.push_back(row_num("Нокдаун", "E: локоть (прямые)", b, "KO_arm_elbow_p4", "rad", 0.05, 3.1))
+	rows.push_back(row_num("Нокдаун", "E: тело (выше пола)", b, "KO_bounce_body_offset", "f", 0.0, 260.0))
+	rows.push_back(row_num("Нокдаун", "скорость A", b, "KO_speed_p0", "f", 0.01, 0.5))
+	rows.push_back(row_num("Нокдаун", "скорость B", b, "KO_speed_p1", "f", 0.01, 0.5))
+	rows.push_back(row_num("Нокдаун", "скорость C", b, "KO_speed_p2", "f", 0.01, 0.5))
+	rows.push_back(row_num("Нокдаун", "скорость D", b, "KO_speed_p3", "f", 0.01, 0.5))
+	rows.push_back(row_num("Нокдаун", "скорость E", b, "KO_speed_p4", "f", 0.01, 0.5))
 
 	# --- КРИВЫЕ (стиль перехода) ---
 	rows.push_back(row_curve("Кривые", "замах (кривая)", "swing_curve"))
@@ -252,6 +328,8 @@ func get_row_value_float(r:Dictionary) -> float:
 		return 0.0
 	if r.kind == "deg":
 		return rad_to_deg(float(raw))
+	if r.kind == "rad":
+		return float(raw)
 	return float(raw)
 
 func get_row_value_str(r:Dictionary) -> String:
@@ -262,6 +340,8 @@ func get_row_value_str(r:Dictionary) -> String:
 	var v:float = get_row_value_float(r)
 	if r.kind == "deg":
 		return "%.0f°" % v
+	if r.kind == "rad":
+		return "%.0f°" % rad_to_deg(v)
 	if r.kind == "vec":
 		return "%.3f" % v
 	if abs(v) >= 100.0:
@@ -285,6 +365,9 @@ func set_row_value(r:Dictionary, param_value:float) -> void:
 	if r.kind == "deg":
 		obj.set(r.prop, deg_to_rad(param_value))
 		return
+	if r.kind == "rad":
+		obj.set(r.prop, param_value) # слайдер уже в радианах~
+		return
 	obj.set(r.prop, param_value)
 
 # ========================================================== обработка
@@ -294,6 +377,10 @@ func _on_slider_changed(param_value:float, param_row:int, param_label:Label) -> 
 	var r:Dictionary = rows[param_row]
 	set_row_value(r, param_value)
 	param_label.text = get_row_value_str(r)
+
+func _process(_delta:float) -> void:
+	if is_open and G.MOTION != null and G.MOTION.is_recording:
+		refresh_rec_label()
 
 func _input(event:InputEvent) -> void:
 	if event.is_action_pressed("tuner_switch") and not event.is_echo():

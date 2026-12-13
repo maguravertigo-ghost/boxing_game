@@ -156,6 +156,8 @@ func is_ON() -> void:
 
 # debug~
 func _draw() -> void:
+	if not G.DEBUG_DRAW:
+		return
 	if is_enabled:
 		draw_circle(self_position, sensor_Radius, Contour_Color, false, 1.5)
 		draw_circle(self_position, sensor_Radius, Base_Color, true)

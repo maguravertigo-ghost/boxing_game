@@ -125,7 +125,7 @@ var swing_hand_type:int = NONE
 var in_punch_state_now:int = NONE
 
 # === KNOCKOUT ===
-enum HS_KNOCKOUT{ PHASE_I, PHASE_II, PHASE_III, OFF }
+enum HS_KNOCKOUT{ PHASE_I, PHASE_II, PHASE_III, PHASE_IV, PHASE_V, OFF }
 var knockout_state:int = HS_KNOCKOUT.OFF
 var HS_KNOCKOUT_keys:Array
 var body_offset_Koeff:float = G.MIN
@@ -257,11 +257,65 @@ var base_stun_hands_anim_speed:float = 0.0
 # KO~
 var check_summ:int # test summ~
 
-# KO - KNOCKDOWN angles Phase I~
-var KO_body_angle_ph1:float = -0.122401 # rad~
-var KO_head_angle_ph1:float = -0.518735 # rad~
-var KO_R_Leg_angle_ph1:float = -0.067918 # rad~
-var KO_L_Leg_angle_ph1:float = -0.391965 # rad~
+# ============ KNOCKDOWN (по раскадровке автора) ============
+# 0 A~ подлёт: бросок вверх-назад, голова задирается вверх-назад, руки выбрасывает вперёд
+var KO_body_angle_p0:float = 0.26 # запрокинулся назад~
+var KO_head_angle_p0:float = -0.95 # голова задрана вверх-назад~
+var KO_R_Leg_angle_p0:float = -0.10
+var KO_L_Leg_angle_p0:float = -0.26
+var KO_arm_angle_p0:float = deg_to_rad(118.0) # руки выброшены вперёд~
+var KO_arm_elbow_p0:float = deg_to_rad(26.0) # разогнуты~
+
+# 1 B~ отклоняется назад, опираясь на пятку задней ноги
+var KO_body_angle_p1:float = -0.50
+var KO_head_angle_p1:float = -1.15
+var KO_R_Leg_angle_p1:float = 0.30
+var KO_L_Leg_angle_p1:float = -0.42
+var KO_arm_angle_p1:float = deg_to_rad(95.0)
+var KO_arm_elbow_p1:float = deg_to_rad(60.0)
+
+# 2 C~ падает назад: подбородок к груди, руки сгибаются, кулаки к животу
+var KO_body_angle_p2:float = -1.30
+var KO_head_angle_p2:float = 0.55 # голова НАКЛОНЕНА К ГРУДИ~
+var KO_R_Leg_angle_p2:float = 0.75
+var KO_L_Leg_angle_p2:float = -0.10
+var KO_arm_angle_p2:float = deg_to_rad(-40.0)
+var KO_arm_elbow_p2:float = deg_to_rad(112.0)
+
+# 3 D~ удар об пол: тело ПАРАЛЛЕЛЬНО полу, голова опущена вниз~
+var KO_body_angle_p3:float = -1.5708 # -90°~ строго горизонтально~
+var KO_head_angle_p3:float = 0.30
+var KO_R_Leg_angle_p3:float = 1.10
+var KO_L_Leg_angle_p3:float = 0.15
+var KO_arm_angle_p3:float = deg_to_rad(-70.0)
+var KO_arm_elbow_p3:float = deg_to_rad(120.0)
+
+# 4 E~ отскок: подпрыгивает, руки разгибаются и "цепляются за воздух"
+var KO_body_angle_p4:float = -1.62
+var KO_head_angle_p4:float = -0.45 # голова запрокидывается от боли~
+var KO_R_Leg_angle_p4:float = 1.35
+var KO_L_Leg_angle_p4:float = 0.45
+var KO_arm_angle_p4:float = deg_to_rad(70.0) # руки вверх - "хватает воздух"~
+var KO_arm_elbow_p4:float = deg_to_rad(12.0) # почти прямые~
+
+# тайминги фаз (Koeff/кадр)
+var KO_speed_p0:float = 0.16
+var KO_speed_p1:float = 0.055
+var KO_speed_p2:float = 0.075
+var KO_speed_p3:float = 0.20
+var KO_speed_p4:float = 0.11
+var KO_phase_hold_frames:int = 6
+
+# вертикаль тела на полу: насколько опустить тело (в пикселях, отрицательное = вниз)
+var KO_floor_body_offset:float = 100.0 # BODY.y = base + offset (вниз к полу)~
+var KO_bounce_body_offset:float = 78.0 # на отскоке тело чуть выше пола~
+var ko_hold_counter:int = 0
+
+# старые имена~ (на них могут ссылаться пробы) - мапим на новую раскадровку
+var KO_body_angle_ph1:float = -0.50
+var KO_head_angle_ph1:float = -0.95
+var KO_R_Leg_angle_ph1:float = -0.067918
+var KO_L_Leg_angle_ph1:float = -0.391965
 # arms~
 var KO_R_Arm_pos_ph1:Vector2 = Vector2(152.1101, -326.9485)
 var KO_L_Arm_pos_ph1:Vector2 = Vector2(122.195, -397.0973)
@@ -286,9 +340,6 @@ var KO_L_Arm_pos_ph3:Vector2 = Vector2(-175.6131, -133.2739)
 
 # koeff~
 var KO_Koeff_:float = MIN
-var KO_speed_ph1:float = 0.25
-var KO_speed_ph2:float = 0.009
-var KO_speed_ph3:float = 0.15
 
 # === ФЛАГИ ДЛЯ ОТСЛЕЖИВАНИЯ СОСТОЯНИЙ ===
 var cross_done:bool = false
@@ -1031,14 +1082,6 @@ func STUN_event() -> void:
 	R_ARM_Controller.to_STUN(stun_hands_anim_speed, MAX)
 	
 
-# KO - фазы падения: углы рук (радиальный поворот маркера, радианы, BODY space)
-var KO_L_Arm_angle_ph1:float = deg_to_rad(-150.0)
-var KO_R_Arm_angle_ph1:float = deg_to_rad(-160.0)
-var KO_L_Arm_angle_ph2:float = deg_to_rad(55.0)
-var KO_R_Arm_angle_ph2:float = deg_to_rad(45.0)
-var KO_L_Arm_angle_ph3:float = deg_to_rad(75.0)
-var KO_R_Arm_angle_ph3:float = deg_to_rad(70.0)
-
 func _start_KNOCKOUT() -> void:
 	prints("STUN_event >> _start_KNOCKOUT() > HS_BODY.KNOCKOUT !!!")
 	
@@ -1046,18 +1089,15 @@ func _start_KNOCKOUT() -> void:
 	
 	Create_Kappa()
 	
-	# === PHASE I ===
-	_body_to_angle(KO_body_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.EXP)
-	Head_Marker._set_interpolation(KO_head_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.NONE)
-	R_Leg_Marker._set_interpolation(KO_R_Leg_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.NONE)
-	L_Leg_Marker._set_interpolation(KO_L_Leg_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.NONE)
-	
-	L_ARM_Controller._interrupt()
-	R_ARM_Controller._interrupt()
-	L_ARM_Controller.to_ANGLE(KO_L_Arm_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.EXP)
-	R_ARM_Controller.to_ANGLE(KO_R_Arm_angle_ph1, KO_speed_ph1, Drag_Marker_EX_class.EXP)
-	L_ARM_Controller.to_KNOCKOUT()
-	R_ARM_Controller.to_KNOCKOUT()
+	# === PHASE I~ (A) ПОДЛЁТ~ - тело чуть подлетает вверх-назад, голова задирается,
+	# руки выбрасывает вперёд (инерция пропущенного удара) ===
+	_ko_apply_pose(
+		KO_body_angle_p0, KO_head_angle_p0,
+		KO_R_Leg_angle_p0, KO_L_Leg_angle_p0,
+		KO_arm_angle_p0, KO_arm_elbow_p0, KO_speed_p0)
+	# физический подлёт - чуть вверх и назад~
+	if PHYSICS != null:
+		PHYSICS.apply_impulse_custom(Vector2(-120.0 * Boxer_side, -PHYSICS.jump_force * 0.55))
 	
 	boxer_state = S.KNOCKOUT
 	body_state = HS_BODY.OFF
@@ -1066,6 +1106,7 @@ func _start_KNOCKOUT() -> void:
 	
 	knockout_state = HS_KNOCKOUT.PHASE_I
 	body_offset_Koeff = G.MIN
+	ko_hold_counter = 0
 	
 	# Flash~ BlackberryWite
 	G.SLOW_MOTION.perform_Stun_event()
@@ -1091,60 +1132,93 @@ func _KO_motion_stopped() -> bool:
 	if R_Arm_Marker.is_interpolating: return false
 	return true
 
+## Применить позу-веху нокдауна~ (все углы - в опорной системе, как у левого боксёра)
+func _ko_apply_pose(param_body:float, param_head:float, param_r_leg:float, param_l_leg:float,
+		param_arm_angle:float, param_arm_elbow:float, param_speed:float) -> void:
+	_body_to_angle(param_body, param_speed, Drag_Marker_EX_class.EXP)
+	Head_Marker._set_interpolation(param_head, param_speed, Drag_Marker_EX_class.NONE)
+	R_Leg_Marker._set_interpolation(param_r_leg, param_speed, Drag_Marker_EX_class.NONE)
+	L_Leg_Marker._set_interpolation(param_l_leg, param_speed, Drag_Marker_EX_class.NONE)
+	
+	L_ARM_Controller._interrupt()
+	R_ARM_Controller._interrupt()
+	# руки в KO ведём "крюком"~ - локоть держим, кулак идёт по дуге
+	L_ARM_Controller.target_Arm.set_IK_rotary_hook(param_arm_angle, param_speed, param_arm_elbow, Drag_Marker_EX_class.EXP)
+	R_ARM_Controller.target_Arm.set_IK_rotary_hook(param_arm_angle, param_speed, param_arm_elbow, Drag_Marker_EX_class.EXP)
+	L_ARM_Controller.to_KNOCKOUT()
+	R_ARM_Controller.to_KNOCKOUT()
+
+## Тело вниз к полу~ (без физики - двигаем узел BODY, тень остаётся на полу)
+func _ko_body_vertical(param_offset:float, param_lerp:float) -> void:
+	var target_y:float = BODY_base_pos.y + param_offset
+	Body_Marker.body_node.position.y = lerpf(Body_Marker.body_node.position.y, target_y, param_lerp)
+
+## Покачивание~ - для "агонии" после отскока
+func _ko_shake(param_amount:float) -> void:
+	Body_Marker.body_node.position.x = BODY_base_pos.x + randf_range(-param_amount, param_amount)
+
 func KNOCKOUT_event() -> void:
-	# state machine~
-	# Boxer is falling~ use check_summ to determine if motion is stopped~
+	# Падение БЕЗ физического движка~ - последовательность поз-вех.
+	# Всё, что можно подкрутить "по ощущениям", вынесено в поля KO_* (см. TUNER).
 	check_summ = 0 if _KO_motion_stopped() else 1
 	
 	match knockout_state:
 		HS_KNOCKOUT.PHASE_I:
-			# throw hands in the air (also left leg goes up)
-			if check_summ == 0: # faliing is done = ended~
-				_body_to_angle(KO_body_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.EXP)
-				Head_Marker._set_interpolation(KO_head_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.NONE)
-				R_Leg_Marker._set_interpolation(KO_R_Leg_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.NONE)
-				L_Leg_Marker._set_interpolation(KO_L_Leg_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.NONE)
-				
-				# hands goes along the body~
-				L_ARM_Controller._interrupt()
-				R_ARM_Controller._interrupt()
-				L_ARM_Controller.to_ANGLE(KO_L_Arm_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.EXP)
-				R_ARM_Controller.to_ANGLE(KO_R_Arm_angle_ph2, KO_speed_ph2, Drag_Marker_EX_class.EXP)
-				
+			# A -> B~ отклоняется назад, опираясь на пятку задней ноги
+			if check_summ == 0:
+				_ko_apply_pose(
+					KO_body_angle_p1, KO_head_angle_p1,
+					KO_R_Leg_angle_p1, KO_L_Leg_angle_p1,
+					KO_arm_angle_p1, KO_arm_elbow_p1, KO_speed_p1)
 				knockout_state = HS_KNOCKOUT.PHASE_II
 				return
 		
 		HS_KNOCKOUT.PHASE_II:
-			# continue falling~ hands goes along the body, body goes Up! shift~
-			if body_offset_Koeff < G.MAX:
-				body_offset_Koeff += KO_speed_ph2
-				body_offset_Koeff = clampf(body_offset_Koeff, G.MIN, G.MAX)
-				
-				Body_Marker.body_node.position.y = BODY_base_pos.y + lerpf(body_offset_MIN, body_offset_MAX, body_offset_Koeff)
-			
-			if check_summ == 0: # faliing is done = ended~
-				_body_to_angle(KO_body_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.EXP)
-				Head_Marker._set_interpolation(KO_head_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.NONE)
-				R_Leg_Marker._set_interpolation(KO_R_Leg_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.NONE)
-				L_Leg_Marker._set_interpolation(KO_L_Leg_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.NONE)
-				
-				L_ARM_Controller._interrupt()
-				R_ARM_Controller._interrupt()
-				L_ARM_Controller.to_ANGLE(KO_L_Arm_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.EXP)
-				R_ARM_Controller.to_ANGLE(KO_R_Arm_angle_ph3, KO_speed_ph3, Drag_Marker_EX_class.EXP)
-				
+			# B -> C~ падает назад: подбородок к груди, кулаки к животу
+			if check_summ == 0:
+				_ko_apply_pose(
+					KO_body_angle_p2, KO_head_angle_p2,
+					KO_R_Leg_angle_p2, KO_L_Leg_angle_p2,
+					KO_arm_angle_p2, KO_arm_elbow_p2, KO_speed_p2)
 				knockout_state = HS_KNOCKOUT.PHASE_III
 				return
-				
+		
 		HS_KNOCKOUT.PHASE_III:
-			# boxer trys to get up - little movement~
-			if check_summ == 0: # faliing is done = ended~
-				# show referee~
+			# C -> D~ заваливается и ложится: тело параллельно полу,
+			# одновременно опускаем тело к полу (удар об пол)
+			_ko_body_vertical(KO_floor_body_offset, 0.06)
+			if check_summ == 0:
+				_ko_apply_pose(
+					KO_body_angle_p3, KO_head_angle_p3,
+					KO_R_Leg_angle_p3, KO_L_Leg_angle_p3,
+					KO_arm_angle_p3, KO_arm_elbow_p3, KO_speed_p3)
+				knockout_state = HS_KNOCKOUT.PHASE_IV
+				ko_hold_counter = 0
+				return
+		
+		HS_KNOCKOUT.PHASE_IV:
+			# D~ удар об пол: короткая пауза (боль), тело чуть подпрыгивает~
+			_ko_body_vertical(KO_floor_body_offset, 0.06)
+			if check_summ == 0:
+				ko_hold_counter += 1
+				if ko_hold_counter >= KO_phase_hold_frames:
+					# E~ отскок: подпрыгивает, руки разгибаются - "цепляется за воздух"
+					_ko_apply_pose(
+						KO_body_angle_p4, KO_head_angle_p4,
+						KO_R_Leg_angle_p4, KO_L_Leg_angle_p4,
+						KO_arm_angle_p4, KO_arm_elbow_p4, KO_speed_p4)
+					knockout_state = HS_KNOCKOUT.PHASE_V
+					return
+		
+		HS_KNOCKOUT.PHASE_V:
+			# E~ отскок состоялся - немного приподнимаем тело и оставляем лежать~
+			_ko_body_vertical(KO_bounce_body_offset, 0.05)
+			if check_summ == 0:
+				# РЕЗКО~ переходим к рефери (без плавного перехода)
 				G.GAME_MANAGER.MATCH_PROCESS.Show_Referee(true, true)
 				G.GAME_MANAGER.MATCH_PROCESS.REFEREE.Boxer_at_Knockdown = self
 				
 				boxer_state = S.OFF
-				
 				knockout_state = HS_KNOCKOUT.OFF
 
 func Move_to_the_Corner() -> void:

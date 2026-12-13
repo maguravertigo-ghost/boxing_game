@@ -92,7 +92,7 @@ func move_marker_to_angle(angle_rad: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	if not G.Debug_flag:
+	if not G.DEBUG_DRAW:
 		return
 	
 	if not target:

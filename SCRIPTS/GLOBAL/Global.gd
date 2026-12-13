@@ -3,6 +3,8 @@ class_name G
 extends Node
 
 static var Debug_flag:bool = true
+## N - скрыть/показать ВСЮ отладочную отрисовку (скелет, кружки-маркеры, сенсоры)
+static var DEBUG_DRAW:bool = true
 
 static var nl:String = "\n"
 
@@ -39,6 +41,7 @@ static var NPC_HUD:NPC_HUD_class
 
 # === TUNER~ лаборатория ощущений боя ===
 static var TUNER:DEBUG_TUNER_class
+static var MOTION:MOTION_RECORDER_class
 static var TUNER_OPEN:bool = false
 # кривые фаз удара~ (индексы enum Drag_Marker_EX_class: NONE/KOEFF/EXP/SMOOTH/OUT)
 # замах - плавно, выброс - резко, возврат - мягко в конце
