@@ -79,6 +79,8 @@ var Block_cost = 0.020
 @export var pants_sprite:Sprite2D
 
 # === МАРКЕРЫ (Drag_ классы) ===
+# LEGACY-маркеры на Panel (drag_arm.gd / drag_limb.gd / drag_body.gd).
+# Новые рабочие маркеры - L_Arm_Marker / R_Arm_Marker / Head_Marker и т.д. (Drag_*_EX).
 @export var target_L_ARM:Drag_Arm_class
 @export var target_R_ARM:Drag_Arm_class
 @export var target_Head:Drag_Limb_class

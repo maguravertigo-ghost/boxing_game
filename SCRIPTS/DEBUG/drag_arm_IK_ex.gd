@@ -32,6 +32,14 @@ var jitter_counter_MAX: int = 6
 var _forearm_start_angle: float = 0.0
 var _forearm_target_angle: float = 0.0
 
+# === АППЕРКОТ / НОКДАУН: вращение в плече при ЗАФИКСИРОВАННОМ локте ===
+# Угол сгиба предплечья (ВНУТРЕННИЙ, 0..PI радиан), который держим всё движение.
+# Апперкот - это НЕ замах и НЕ выброс руки вперёд: рука согнута примерно под
+# 90-110 градусов, а плечо проворачивается снизу вверх, кулак "зачерпывает"
+# подбородок противника.
+var _rotary_fixed_elbow:bool = false
+var _rotary_elbow_angle:float = 0.0
+
 # IK - system~
 var Length_Shoulder:float
 var Length_Forearm:float

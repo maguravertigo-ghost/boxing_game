@@ -29,6 +29,8 @@ extends Panel
 var Limbs_bttns_ARR:Array = []
 var Settings_bttns_ARR:Array = []
 
+# ОБА класса маркеров имеют разный API (magnitude/Vector_angle / Vector_magnitude),
+# поэтому массив нетипизированный - иначе движок не даст положить Drag_Arm_IK_EX_class.
 var ALL_Markers_ARR:Array = []
 
 enum { VISIBILITY, DRAW, INFO, ALL }
@@ -100,7 +102,7 @@ func _process(_delta: float) -> void:
 	if Limb_bttn_in_focus_index == -1:
 		return # no limb is selected~
 	
-	var Marker_link:Drag_Marker_class = ALL_Markers_ARR[Limb_bttn_in_focus_index]
+	var Marker_link = ALL_Markers_ARR[Limb_bttn_in_focus_index] # класс может быть любой~
 	Output_Label.text = Marker_link.prefix_str
 	Output_Label.text += "\nis_dragging: " + str(Marker_link.is_dragging)
 	Output_Label.text += "\nlocal pos: " + str(Marker_link.mouse_pos)
