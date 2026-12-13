@@ -39,6 +39,9 @@ var _forearm_target_angle: float = 0.0
 # подбородок противника.
 var _rotary_fixed_elbow:bool = false
 var _rotary_elbow_angle:float = 0.0
+## РЕДАКТОР~: маркер тащится мышью, IK не двигает его сам, поза НЕ применяется
+## к руке (сначала выставляем - потом "ПРИМЕНИТЬ"). Иначе мышь и IK дерутся.
+var editor_pose_mode:bool = false
 
 # IK - system~
 var Length_Shoulder:float
@@ -103,6 +106,14 @@ func _ready() -> void:
 
 # process~
 func _process(_delta:float) -> void:
+	# РЕДАКТОР~: пока тащим маркер мышью - интерполяция не должна его перебивать
+	if Drag_Marker_EX_class.editor_drag_enabled:
+		# В РЕДАКТОРЕ маркер - просто точка под мышью, никакой IK не перебивает
+		is_interpolating = false
+		drag_Marker_process()
+		queue_redraw()
+		return
+	
 	if is_interpolating:
 		# === ОБРАБОТКА ИНТЕРПОЛЯЦИИ ===
 		var do_solve:bool = process_interpolation()
@@ -144,7 +155,27 @@ func _sync_vec_from_position() -> void:
 	magnitude = self.position.distance_to(body_node.position)
 
 func _solve_self() -> void:
+	if _rotary_fixed_elbow:
+		# режим "крюк"~: держим локоть, поворачиваем плечо к мыши
+		var to_mouse:float = body_node.position.angle_to_point(self.position)
+		_rotary_fixed_elbow = false
+		Vector_angle = to_mouse
+		body_node.rotation = Vector_angle
+		magnitude = self.position.distance_to(body_node.position)
+		solve_2bone_ik()
+		_rotary_fixed_elbow = false
+		queue_redraw()
+		return
 	solve_2bone_ik()
+	# для редактора - запоминаем "живые" параметры (в градусах удобнее смотреть)
+	queue_redraw()
+
+## Текущий угол кулака в ГРАДУСАХ~ (-180..180) и длина
+func get_angle_deg() -> float:
+	return rad_to_deg(wrapf(Vector_angle, -PI, PI))
+
+func get_magnitude() -> float:
+	return magnitude
 
 func solve_2bone_ik() -> void:
 	if _rotary_fixed_elbow:

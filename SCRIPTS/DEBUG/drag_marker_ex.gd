@@ -10,6 +10,8 @@ static var Marker_in_selection:Drag_Marker_EX_class = null
 
 var is_arm:bool = false
 var debug_draw:bool = true
+## РЕЖИМ РЕДАКТОРА~ - маркер можно тащить мышью (без Mouse_event_catcher)
+static var editor_drag_enabled:bool = false
 var debug_info:bool = true
 
 # state machnie~
@@ -105,7 +107,15 @@ func _reset_Marker(param_Vector_angle:float = MIN) -> void:
 func get_self_position_by_vec_angle_and_magnitude() -> Vector2:
 	return body_node.position + Vector2.RIGHT.rotated(Vector_angle) * magnitude
 
+## Нажата ли ЛКМ~ (в редакторе ловим напрямую, без Mouse_event_catcher)
+func mouse_down() -> bool:
+	if Mouse_event_catcher != null:
+		return Mouse_event_catcher.is_pressed
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
 func drag_Marker_process() -> void:
+	if not editor_drag_enabled:
+		return # вне редактора маркеры не таскаются~
 	# state machine~ CATCH, OVER, PRESSED, START_DRAG, STOP_DRAG
 	match drag_state:
 		CATCH:
@@ -114,7 +124,7 @@ func drag_Marker_process() -> void:
 				dist = Vector2.ZERO.distance_to(mouse_pos)
 				if dist < HOT_SPOT_Radius:
 					
-					Mouse_event_catcher.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+					pass
 					
 					drag_state = OVER
 		
@@ -123,19 +133,19 @@ func drag_Marker_process() -> void:
 			dist = Vector2.ZERO.distance_to(mouse_pos)
 			if dist > HOT_SPOT_Radius:
 				
-				Mouse_event_catcher.mouse_default_cursor_shape = Control.CURSOR_ARROW
+				pass
 				
 				drag_state = CATCH
 				return
 			
-			if Mouse_event_catcher.is_pressed:
+			if mouse_down():
 				Drag_Marker_EX_class.Marker_in_selection = self
 				
 				drag_state = PRESSED
 		
 		PRESSED:
 			mouse_pos = self.get_local_mouse_position()
-			Mouse_event_catcher.mouse_default_cursor_shape = Control.CURSOR_DRAG
+			pass
 			drag_offset = -mouse_pos
 			self.position = parent_link.get_local_mouse_position() + drag_offset
 			last_pos = self.position
@@ -152,15 +162,24 @@ func drag_Marker_process() -> void:
 			else:
 				self.position = body_node.position + Vector2.RIGHT.rotated(Vector_angle) * magnitude
 			
-			_solve_self()
+			# в редакторе позу НЕ решаем - маркер просто под мышью
+			if is_arm and (self as Drag_Arm_IK_EX_class) != null:
+				var arm: Drag_Arm_IK_EX_class = self as Drag_Arm_IK_EX_class
+				if arm.editor_pose_mode:
+					Vector_angle = body_node.position.angle_to_point(self.position)
+					magnitude = self.position.distance_to(body_node.position)
+				else:
+					_solve_self()
+			else:
+				_solve_self()
 			
-			if not Mouse_event_catcher.is_pressed:
+			if not mouse_down():
 				Drag_Marker_EX_class.Marker_in_selection = null
 				
 				drag_state = STOP_DRAG
 		
 		STOP_DRAG:
-			Mouse_event_catcher.mouse_default_cursor_shape = Control.CURSOR_ARROW
+			pass
 			
 			drag_state = CATCH
 	
@@ -235,8 +254,13 @@ func _draw() -> void:
 			fill_Color = Color.RED
 			fill_Color.a = 0.0
 	
-	# МАРКЕР - КРУГ~ (раньше был крест; радиус = зона попадания мышью)
-	draw_circle(Vector2.ZERO, Marker_visual_radius, fill_Color, true)
-	draw_circle(Vector2.ZERO, Marker_visual_radius, cont_Color, false, 1.5)
+	# МАРКЕР - КРУГ~: синий полупрозрачный + светлая обводка (не чёрный!)
+	var marker_fill:Color = Color(0.25, 0.60, 1.0, 0.45)
+	var marker_line:Color = Color(0.70, 0.90, 1.0, 0.95)
+	if drag_state == OVER or drag_state == PRESSED or drag_state == START_DRAG:
+		marker_fill = Color(0.45, 0.75, 1.0, 0.65)
+		marker_line = Color.WHITE
+	draw_circle(Vector2.ZERO, Marker_visual_radius, marker_fill, true)
+	draw_circle(Vector2.ZERO, Marker_visual_radius, marker_line, false, 2.0)
 	# точка в центре - сам "сустав"~
-	draw_circle(Vector2.ZERO, 2.0, cont_Color, true)
+	draw_circle(Vector2.ZERO, 2.0, marker_line, true)

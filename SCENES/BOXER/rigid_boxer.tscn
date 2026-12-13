@@ -622,6 +622,9 @@ scale = Vector2(1.99968, 1.99968)
 gizmo_extents = 39.0
 
 [node name="L_Arm_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("Forearm_node", "Fist_node", "body_node")]
+z_index = 5000
+z_as_relative = false
+Marker_visual_radius = 16.0
 position = Vector2(266, -92)
 script = ExtResource("12_faljd")
 Forearm_node = NodePath("../L_ARM/L_FOREARM")
@@ -629,6 +632,9 @@ Fist_node = NodePath("../L_ARM/L_FOREARM/L_FIST")
 body_node = NodePath("../L_ARM")
 
 [node name="R_Arm_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("Forearm_node", "Fist_node", "body_node")]
+z_index = 5000
+z_as_relative = false
+Marker_visual_radius = 16.0
 position = Vector2(253, -102)
 script = ExtResource("12_faljd")
 Forearm_node = NodePath("../R_ARM/R_FOREARM")
@@ -636,29 +642,44 @@ Fist_node = NodePath("../R_ARM/R_FOREARM/R_FIST")
 body_node = NodePath("../R_ARM")
 
 [node name="Head_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("body_node")]
+z_index = 5000
+z_as_relative = false
+Marker_visual_radius = 16.0
 position = Vector2(111, -144)
 script = ExtResource("22_e3u33")
 Marker_Radius = 90.0
 body_node = NodePath("../HEAD")
 
 [node name="L_Leg_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("body_node")]
+z_index = 5000
+z_as_relative = false
+Marker_visual_radius = 16.0
 position = Vector2(139, 44)
 script = ExtResource("22_e3u33")
 Marker_Radius = 90.0
 body_node = NodePath("../L_LEG")
 
 [node name="R_Leg_Marker" type="Node2D" parent="BOXER/BODY" node_paths=PackedStringArray("body_node")]
+z_index = 5000
+z_as_relative = false
+Marker_visual_radius = 16.0
 position = Vector2(109, 44)
 script = ExtResource("22_e3u33")
 Marker_Radius = 90.0
 body_node = NodePath("../R_LEG")
 
 [node name="Body_Marker" type="Node2D" parent="BOXER" node_paths=PackedStringArray("body_node")]
+z_index = 5000
+z_as_relative = false
+Marker_visual_radius = 16.0
 position = Vector2(115, -155)
 script = ExtResource("22_e3u33")
 body_node = NodePath("../BODY")
 
 [node name="Boxer_Marker" type="Node2D" parent="." node_paths=PackedStringArray("body_node")]
+z_index = 5000
+z_as_relative = false
+Marker_visual_radius = 16.0
 position = Vector2(120, 0)
 script = ExtResource("22_e3u33")
 body_node = NodePath("../BOXER")
