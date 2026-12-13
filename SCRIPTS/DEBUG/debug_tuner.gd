@@ -30,6 +30,35 @@ var boxer:Rigid_Boxer_class
 var punch_bar:HBoxContainer
 var rec_bar:HBoxContainer
 var rec_status:Label
+var hit_label:Label
+
+## живые измерения~ попадание/дистанция
+func update_hit_readout() -> void:
+	if hit_label == null or G.GAME_MANAGER == null:
+		return
+	var me:Rigid_Boxer_class = G.GAME_MANAGER.Boxer_LEFT
+	var foe:Rigid_Boxer_class = G.GAME_MANAGER.Boxer_RIGHT
+	if me == null or foe == null:
+		return
+	var lf:Vector2 = me.L_Arm_Marker.Fist_node.global_position
+	var rf:Vector2 = me.R_Arm_Marker.Fist_node.global_position
+	var head:Vector2 = foe.Head_Marker.body_node.global_position
+	var body:Vector2 = foe.Body_Marker.body_node.global_position
+	var dl:float = lf.distance_to(head)
+	var dr:float = rf.distance_to(head)
+	var head_r:float = foe.Sensor_HEAD.sensor_Radius if foe.Sensor_HEAD != null else 32.0
+	hit_label.text = "КУЛАК->ГОЛОВА  L: %5.1f %s   R: %5.1f %s   (радиус %d)\n" % [
+		dl, ("ПОПАЛ" if dl < head_r * 2.2 else "мимо"),
+		dr, ("ПОПАЛ" if dr < head_r * 2.2 else "мимо"),
+		int(head_r * 2.2)]
+	hit_label.text += "ЛОКОТЬ L: %3.0f°  R: %3.0f°    дистанция тел: %5.1f" % [
+		_elbow_deg(me.L_Arm_Marker), _elbow_deg(me.R_Arm_Marker),
+		me.position.distance_to(foe.position)]
+
+func _elbow_deg(m:Drag_Arm_IK_EX_class) -> float:
+	var a:Vector2 = m.Fist_node.global_position - m.Forearm_node.global_position
+	var c:Vector2 = m.body_node.global_position - m.Forearm_node.global_position
+	return rad_to_deg(a.angle_to(c))
 
 var panel:Panel
 var title:Label
@@ -87,6 +116,12 @@ func build_frame() -> void:
 		rb.add_theme_font_size_override("font_size", 11)
 		rb.pressed.connect(Callable(self, pair[1]))
 		rec_bar.add_child(rb)
+	# --- живой ИНДИКАТОР: попадание / дистанция ---
+	hit_label = Label.new()
+	hit_label.add_theme_font_size_override("font_size", 12)
+	hit_label.position = Vector2(8, 118)
+	panel.add_child(hit_label)
+	
 	rec_status = Label.new()
 	rec_status.add_theme_font_size_override("font_size", 11)
 	rec_status.add_theme_color_override("font_color", Color(0.6, 0.9, 0.7))
@@ -107,8 +142,8 @@ func build_frame() -> void:
 		punch_bar.add_child(bttn)
 
 	scroll = ScrollContainer.new()
-	scroll.position = Vector2(8, 114)
-	scroll.size = Vector2(WIDTH - 16, 500)
+	scroll.position = Vector2(8, 168)
+	scroll.size = Vector2(WIDTH - 16, 450)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	panel.add_child(scroll)
 
@@ -379,8 +414,11 @@ func _on_slider_changed(param_value:float, param_row:int, param_label:Label) -> 
 	param_label.text = get_row_value_str(r)
 
 func _process(_delta:float) -> void:
-	if is_open and G.MOTION != null and G.MOTION.is_recording:
+	if not is_open:
+		return
+	if G.MOTION != null and G.MOTION.is_recording:
 		refresh_rec_label()
+	update_hit_readout()
 
 func _input(event:InputEvent) -> void:
 	if event.is_action_pressed("tuner_switch") and not event.is_echo():
