@@ -421,7 +421,12 @@ func _process(_delta:float) -> void:
 	update_hit_readout()
 
 func _input(event:InputEvent) -> void:
-	if event.is_action_pressed("tuner_switch") and not event.is_echo():
+	# T / F1~ - дублируем напрямую (Godot мапит буквы по раскладке клавиатуры,
+	# и на не-латинской раскладке action может не сработать)
+	var is_hotkey:bool = false
+	if event is InputEventKey and event.pressed and not event.echo:
+		is_hotkey = event.keycode == KEY_T or event.keycode == KEY_F1
+	if (event.is_action_pressed("tuner_switch") and not event.is_echo()) or is_hotkey:
 		# окно переключается ВСЕГДА - и в бою, и в меню
 		if is_open:
 			hide_ui()

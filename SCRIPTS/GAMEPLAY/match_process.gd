@@ -410,8 +410,9 @@ func _process(_delta: float) -> void:
 	#Dist_Label.text = "dist_value: " + str(dist_value)
 	Dist_Label.text = "state: " + S_keys[state]
 	
-	# N~ - скрыть/показать ВСЮ отладочную отрисовку (скелет, кружки, сенсоры)
-	if Input.is_action_just_pressed("debug_draw_switch"):
+	# N / F2~ - скрыть/показать ВСЮ отладочную отрисовку (скелет, кружки, сенсоры)
+	# клавиша дублируется напрямую: на не-латинской раскладке action может не сработать
+	if Input.is_action_just_pressed("debug_draw_switch") or Input.is_key_label_pressed(KEY_N):
 		G.DEBUG_DRAW = !G.DEBUG_DRAW
 		_set_all_markers_visible(G.DEBUG_DRAW)
 		prints("DEBUG_DRAW = ", G.DEBUG_DRAW)

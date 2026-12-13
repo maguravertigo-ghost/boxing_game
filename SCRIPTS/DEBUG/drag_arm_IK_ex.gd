@@ -182,14 +182,16 @@ func solve_2bone_ik() -> void:
 	var angle_to_target:float = to_target.angle()
 	
 	# === 7. ПРИМЕНЕНИЕ УГЛОВ ===
-	# Угол сгиба локтя определяется ЗЕРКАЛОМ родителя (правый боксёр отражён по X),
-	# а не тем, на какую сторону он смотрит - это разные вещи!
+	# ВАЖНО~: у ОБЫЧНОГО боксёра (смотрит вправо, scale.x > 0) локоть уходит ВНИЗ
+	# и назад - это ветка "+alpha" с предплечьем "-(PI - beta)"; кулак при этом
+	# всё равно попадает в цель (проверено численно). Зеркальный боксёр берёт
+	# противоположную ветку. Не путать с "углами" - обе ветки дают одинаковый кулак.
 	if get_mirrored():
-		body_node.rotation = angle_to_target + alpha
-		Forearm_node.rotation = -(PI - beta)
-	else:
 		body_node.rotation = angle_to_target - alpha
 		Forearm_node.rotation = (PI - beta)
+	else:
+		body_node.rotation = angle_to_target + alpha
+		Forearm_node.rotation = -(PI - beta)
 	
 	# === 8. ПОЗИЦИЯ КУЛАКА (следствие вращений) ===
 	# Кулак - статический узел внутри предплечья.
@@ -253,11 +255,11 @@ func bind_hook_pose(param_fist_angle:float) -> void:
 	var cos_alpha:float = (a * a + m * m - b * b) / (2.0 * a * m)
 	var alpha:float = acos(clampf(cos_alpha, -1.0, 1.0))
 	
-	# знак - как в solve_2bone_ik (зависит от зеркала боксёра)~
+	# знак - ТОТ ЖЕ, что в solve_2bone_ik (иначе локоть уедет в другую сторону)
 	if get_mirrored():
-		body_node.rotation = local_angle + alpha
-	else:
 		body_node.rotation = local_angle - alpha
+	else:
+		body_node.rotation = local_angle + alpha
 	
 	Forearm_node.rotation = get_elbow_signed_angle()
 	self.position = body_node.position + Vector2.RIGHT.rotated(local_angle) * m
